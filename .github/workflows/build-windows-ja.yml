@@ -47,6 +47,7 @@ jobs:
         shell: bash
         run: |
           echo "LADYBIRD_SOURCE_DIR=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"
+          echo "VCPKG_ROOT=${GITHUB_WORKSPACE}\\Build\\vcpkg-distribution" >> "$GITHUB_ENV"
           echo "CCACHE_DIR=${GITHUB_WORKSPACE}/.ccache" >> "$GITHUB_ENV"
           echo "CCACHE_COMPILERCHECK=%compiler% -v" >> "$GITHUB_ENV"
           echo "CCACHE_MAXSIZE=2G" >> "$GITHUB_ENV"
