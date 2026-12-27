@@ -26,10 +26,10 @@ set(CPACK_ARCHIVE_LADYBIRD_RUNTIME_FILE_NAME "ladybird-${ladybird_package_name}"
 set(CPACK_ARCHIVE_LADYBIRD_SYMBOLS_FILE_NAME "ladybird-symbols-${ladybird_package_name}")
 
 set(CPACK_PACKAGE_VERSION "${LADYBIRD_BROWSER_VERSION}")
-set(CPACK_PACKAGE_VENDOR "Ladybird Browser Initiative")
-set(CPACK_PACKAGE_CONTACT "Ladybird Browser Initiative <contact@ladybird.org>")
+set(CPACK_PACKAGE_VENDOR "28futaba (Unofficial Japanese Build)")
+set(CPACK_PACKAGE_CONTACT "28futaba (https://github.com/28futaba/ladybird)")
 set(CPACK_PACKAGE_DESCRIPTION
-    "Ladybird is a truly independent web browser, using a novel engine based on web standards.")
+    "Unofficial Japanese localization build of Ladybird created by 28futaba. Not an official release from Ladybird Browser Initiative.")
 set(CPACK_PROJECT_CONFIG_FILE "${CMAKE_CURRENT_LIST_DIR}/cpack_project_config.cmake")
 set(CPACK_LADYBIRD_PACKAGE_INSTALL_PREFIX "${LADYBIRD_PACKAGE_INSTALL_PREFIX}")
 set(CPACK_LADYBIRD_RESOURCE_DIRECTORY "${CMAKE_INSTALL_DATADIR}/Lagom")

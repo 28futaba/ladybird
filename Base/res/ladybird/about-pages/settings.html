@@ -1,7 +1,7 @@
 <!doctype html>
-<html>
+<html lang="ja">
     <head>
-        <title>Settings</title>
+        <title>設定</title>
         <link rel="icon" type="image/svg+xml" href="resource://icons/16x16/page-settings.svg" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/ladybird.css" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/about-pages/webui.css" />
@@ -345,6 +345,11 @@
 
                 margin-top: auto;
                 gap: 10px;
+            }
+
+            dialog .dialog-controls button {
+                flex-shrink: 0;
+                white-space: nowrap;
             }
 
             dialog .dialog-controls button svg {
@@ -898,7 +903,7 @@
     <body>
         <nav class="settings-sidebar">
             <label class="search-field">
-                <span class="visually-hidden">Search settings</span>
+                <span class="visually-hidden">設定を検索</span>
                 <svg
                     viewBox="0 0 16 16"
                     fill="none"
@@ -909,51 +914,53 @@
                 >
                     <path d="M7 2.5a4.5 4.5 0 1 1 0 9a4.5 4.5 0 1 1 0-9zM10.5 10.5L14 14" />
                 </svg>
-                <input id="settings-search" type="search" placeholder="Search settings" spellcheck="false" />
+                <input id="settings-search" type="search" placeholder="設定を検索" spellcheck="false" />
             </label>
-            <div class="tab-bar" role="tablist" aria-label="Settings categories">
+            <div class="tab-bar" role="tablist" aria-label="設定カテゴリ">
                 <button id="tab-button-appearance" class="tab-button active" data-tab="appearance" role="tab">
-                    Appearance
+                    外観
                 </button>
-                <button id="tab-button-search" class="tab-button" data-tab="search" role="tab">Search</button>
+                <button id="tab-button-search" class="tab-button" data-tab="search" role="tab">検索</button>
                 <button id="tab-button-browsing" class="tab-button" data-tab="browsing" role="tab">
-                    Startup and browsing
+                    起動時とブラウジング
                 </button>
-                <button id="tab-button-memory" class="tab-button" data-tab="memory" role="tab">Memory</button>
+                <button id="tab-button-memory" class="tab-button" data-tab="memory" role="tab">メモリ</button>
                 <button id="tab-button-privacy" class="tab-button" data-tab="privacy" role="tab">
-                    Privacy and security
+                    プライバシーとセキュリティ
                 </button>
                 <button id="tab-button-permissions" class="tab-button" data-tab="permissions" role="tab">
-                    Permissions
+                    権限
                 </button>
                 <button id="tab-button-blocking" class="tab-button" data-tab="blocking" role="tab">
-                    Content blocking
+                    コンテンツブロック
                 </button>
-                <button id="tab-button-feedback" class="tab-button" data-tab="feedback" role="tab">Feedback</button>
-                <button id="tab-button-advanced" class="tab-button" data-tab="advanced" role="tab">Advanced</button>
+                <button id="tab-button-feedback" class="tab-button" data-tab="feedback" role="tab">
+                    フィードバック
+                </button>
+                <button id="tab-button-advanced" class="tab-button" data-tab="advanced" role="tab">詳細設定</button>
             </div>
         </nav>
 
         <main class="settings-content">
             <p id="save-failed-note" class="save-failed-note" role="alert" hidden>
-                Ladybird couldn’t save your settings, so changes last only until you quit.
+                Ladybirdは設定を保存できなかったため、変更内容は終了するまでのみ有効です。
             </p>
-            <p id="search-empty" class="search-empty" hidden>No settings match this search.</p>
-            <div class="tab-panel active" id="tab-appearance" data-title="Appearance">
+            <p id="search-empty" class="search-empty" hidden>この検索条件に一致する設定はありません。</p>
+            <div class="tab-panel active" id="tab-appearance" data-title="外観">
                 <div class="card">
                     <div class="card-body">
                         <div class="card-group inline-container">
-                            <span>Appearance</span>
-                            <div id="interface-theme" class="segmented" role="radiogroup" aria-label="Appearance">
-                                <label><input type="radio" name="interface-theme" value="system" />System</label>
-                                <label><input type="radio" name="interface-theme" value="light" />Light</label>
-                                <label><input type="radio" name="interface-theme" value="dark" />Dark</label>
+                            <span>外観</span>
+                            <div id="interface-theme" class="segmented" role="radiogroup" aria-label="外観">
+                                <label><input type="radio" name="interface-theme" value="system" />システム</label>
+                                <label><input type="radio" name="interface-theme" value="light" />ライト</label>
+                                <label><input type="radio" name="interface-theme" value="dark" />ダーク</label>
                             </div>
                         </div>
                         <div class="card-group inline-container">
                             <span id="color-theme-title">
-                                Accent color
-                                <p class="description">The colors of tabs, toolbars, menus and highlights.</p>
+                                アクセントカラー
+                                <p class="description">タブ、ツールバー、メニュー、ハイライトの色を設定します。</p>
                             </span>
                             <div
                                 id="color-theme"
@@ -961,73 +968,73 @@
                                 role="radiogroup"
                                 aria-labelledby="color-theme-title"
                             >
-                                <label class="color-swatch system-swatch" title="System" style="--swatch: #8e8e93">
-                                    <input type="radio" name="color-theme" value="neutral" aria-label="System" />
+                                <label class="color-swatch system-swatch" title="システム" style="--swatch: #8e8e93">
+                                    <input type="radio" name="color-theme" value="neutral" aria-label="システム" />
                                 </label>
-                                <label class="color-swatch" title="Harbor" style="--swatch: #2f6fd6">
-                                    <input type="radio" name="color-theme" value="harbor" aria-label="Harbor" />
+                                <label class="color-swatch" title="ハーバー" style="--swatch: #2f6fd6">
+                                    <input type="radio" name="color-theme" value="harbor" aria-label="ハーバー" />
                                 </label>
-                                <label class="color-swatch" title="Glacier" style="--swatch: #1798b8">
-                                    <input type="radio" name="color-theme" value="glacier" aria-label="Glacier" />
+                                <label class="color-swatch" title="グレイシャー" style="--swatch: #1798b8">
+                                    <input type="radio" name="color-theme" value="glacier" aria-label="グレイシャー" />
                                 </label>
-                                <label class="color-swatch" title="Lagoon" style="--swatch: #12957f">
-                                    <input type="radio" name="color-theme" value="lagoon" aria-label="Lagoon" />
+                                <label class="color-swatch" title="ラグーン" style="--swatch: #12957f">
+                                    <input type="radio" name="color-theme" value="lagoon" aria-label="ラグーン" />
                                 </label>
-                                <label class="color-swatch" title="Moss" style="--swatch: #3b8f3e">
-                                    <input type="radio" name="color-theme" value="moss" aria-label="Moss" />
+                                <label class="color-swatch" title="モス" style="--swatch: #3b8f3e">
+                                    <input type="radio" name="color-theme" value="moss" aria-label="モス" />
                                 </label>
-                                <label class="color-swatch" title="Saffron" style="--swatch: #c99500">
-                                    <input type="radio" name="color-theme" value="saffron" aria-label="Saffron" />
+                                <label class="color-swatch" title="サフラン" style="--swatch: #c99500">
+                                    <input type="radio" name="color-theme" value="saffron" aria-label="サフラン" />
                                 </label>
-                                <label class="color-swatch" title="Copper" style="--swatch: #d0631c">
-                                    <input type="radio" name="color-theme" value="copper" aria-label="Copper" />
+                                <label class="color-swatch" title="カッパー" style="--swatch: #d0631c">
+                                    <input type="radio" name="color-theme" value="copper" aria-label="カッパー" />
                                 </label>
-                                <label class="color-swatch" title="Cherry" style="--swatch: #d1344b">
-                                    <input type="radio" name="color-theme" value="cherry" aria-label="Cherry" />
+                                <label class="color-swatch" title="チェリー" style="--swatch: #d1344b">
+                                    <input type="radio" name="color-theme" value="cherry" aria-label="チェリー" />
                                 </label>
-                                <label class="color-swatch" title="Blossom" style="--swatch: #d2459a">
-                                    <input type="radio" name="color-theme" value="blossom" aria-label="Blossom" />
+                                <label class="color-swatch" title="ブロッサム" style="--swatch: #d2459a">
+                                    <input type="radio" name="color-theme" value="blossom" aria-label="ブロッサム" />
                                 </label>
-                                <label class="color-swatch" title="Lavender" style="--swatch: #7563d4">
-                                    <input type="radio" name="color-theme" value="lavender" aria-label="Lavender" />
+                                <label class="color-swatch" title="ラベンダー" style="--swatch: #7563d4">
+                                    <input type="radio" name="color-theme" value="lavender" aria-label="ラベンダー" />
                                 </label>
                             </div>
                         </div>
                         <div class="card-group inline-container">
                             <span>
-                                Websites
+                                ウェブサイト
                                 <p id="website-color-scheme-description" class="description">
-                                    Whether websites are asked to show their light or dark design.
+                                    ウェブサイトにライトデザインとダークデザインのどちらの表示を求めるか設定します。
                                 </p>
                             </span>
                             <div
                                 id="website-color-scheme"
                                 class="segmented"
                                 role="radiogroup"
-                                aria-label="Websites"
+                                aria-label="ウェブサイト"
                                 aria-describedby="website-color-scheme-description"
                             >
-                                <label><input type="radio" name="website-color-scheme" value="system" />System</label>
-                                <label><input type="radio" name="website-color-scheme" value="light" />Light</label>
-                                <label><input type="radio" name="website-color-scheme" value="dark" />Dark</label>
+                                <label><input type="radio" name="website-color-scheme" value="system" />システム</label>
+                                <label><input type="radio" name="website-color-scheme" value="light" />ライト</label>
+                                <label><input type="radio" name="website-color-scheme" value="dark" />ダーク</label>
                             </div>
                         </div>
                         <div class="card-group inline-container control-row">
                             <label for="enable-force-dark">
-                                Force dark mode
+                                強制ダークモード
                                 <p class="description">
-                                    Darken web pages that don’t provide a dark theme of their own.
+                                    独自のダークテーマを提供していないウェブページを暗く表示します。
                                 </p>
                             </label>
                             <div class="setting-controls">
                                 <input id="enable-force-dark" type="checkbox" switch />
                                 <button id="force-dark-settings" class="secondary-button row-action" hidden>
-                                    Overrides…
+                                    サイト別設定…
                                 </button>
                             </div>
                         </div>
                         <div id="tab-layout-group" class="card-group">
-                            <span id="tab-layout-title">Layout</span>
+                            <span id="tab-layout-title">レイアウト</span>
                             <div class="tab-options" role="radiogroup" aria-labelledby="tab-layout-title">
                                 <label class="tab-option choice-card">
                                     <input type="radio" name="tab-layout" value="horizontal" />
@@ -1035,7 +1042,7 @@
                                         <span class="preview-strip"><i class="active"></i><i></i><i></i></span>
                                         <span class="preview-toolbar"><i></i></span>
                                     </span>
-                                    <span class="tab-option-label">Tabs on top</span>
+                                    <span class="tab-option-label">タブを上部に配置</span>
                                 </label>
                                 <label class="tab-option choice-card">
                                     <input type="radio" name="tab-layout" value="vertical" />
@@ -1045,7 +1052,7 @@
                                             <span class="preview-toolbar"><i></i></span>
                                         </span>
                                     </span>
-                                    <span class="tab-option-label">Tabs on the side</span>
+                                    <span class="tab-option-label">タブを側面に配置</span>
                                 </label>
                                 <label class="tab-option choice-card">
                                     <input type="radio" name="tab-layout" value="sidebar" />
@@ -1053,75 +1060,75 @@
                                         <span class="preview-sidebar"><b></b><i></i><i class="active"></i><i></i></span>
                                         <span class="preview-main"></span>
                                     </span>
-                                    <span class="tab-option-label">Everything in the sidebar</span>
+                                    <span class="tab-option-label">すべてをサイドバーに配置</span>
                                 </label>
                             </div>
                         </div>
                         <div class="card-group inline-container control-row">
-                            <label for="horizontal-tab-min-width-preset">Minimum tab width</label>
+                            <label for="horizontal-tab-min-width-preset">タブの最小幅</label>
                             <select id="horizontal-tab-min-width-preset">
-                                <option value="small">Small</option>
-                                <option value="medium">Medium</option>
-                                <option value="large">Large</option>
+                                <option value="small">小</option>
+                                <option value="medium">中</option>
+                                <option value="large">大</option>
                             </select>
                         </div>
                         <div class="card-group inline-container control-row hidden">
                             <label for="vertical-tabs-expand-on-hover">
-                                Expand vertical tabs on hover when collapsed
+                                折りたたみ時にカーソルを合わせると垂直タブを展開する
                             </label>
                             <input id="vertical-tabs-expand-on-hover" type="checkbox" switch />
                         </div>
                         <div class="card-group inline-container control-row hidden">
-                            <label for="vertical-tabs-position">Sidebar position</label>
+                            <label for="vertical-tabs-position">サイドバーの位置</label>
                             <select id="vertical-tabs-position">
-                                <option value="left">Left</option>
-                                <option value="right">Right</option>
+                                <option value="left">左</option>
+                                <option value="right">右</option>
                             </select>
                         </div>
                         <div class="card-group inline-container control-row">
-                            <label for="show-all-tabs-button">Show tab search button</label>
+                            <label for="show-all-tabs-button">タブ検索ボタンを表示</label>
                             <input id="show-all-tabs-button" type="checkbox" switch />
                         </div>
                         <div class="card-group inline-container control-row">
-                            <label for="show-home-button">Show home button</label>
+                            <label for="show-home-button">ホームボタンを表示</label>
                             <input id="show-home-button" type="checkbox" switch />
                         </div>
                         <div id="show-sidebar-button-group" class="card-group inline-container control-row hidden">
-                            <label for="show-sidebar-button">Show sidebar button</label>
+                            <label for="show-sidebar-button">サイドバーボタンを表示</label>
                             <input id="show-sidebar-button" type="checkbox" switch />
                         </div>
                         <div class="card-group inline-container control-row">
-                            <label for="always-show-scrollbars">Always show scrollbars</label>
+                            <label for="always-show-scrollbars">スクロールバーを常に表示</label>
                             <input id="always-show-scrollbars" type="checkbox" switch />
                         </div>
                         <div class="card-group inline-container control-row" id="show-menu-bar-group">
-                            <label for="show-menu-bar">Show system menu bar</label>
+                            <label for="show-menu-bar">システムメニューバーを表示</label>
                             <input id="show-menu-bar" type="checkbox" switch />
                         </div>
                         <div class="card-group inline-container control-row hidden" id="window-decorations-group">
                             <label for="use-client-side-window-decorations">
-                                Use client-side window decorations
+                                クライアント側のウィンドウ装飾を使用
                                 <p class="description">
-                                    Use custom title bar and window controls instead of the system window frame.
+                                    システムのウィンドウ枠の代わりに、カスタムタイトルバーとウィンドウ操作ボタンを使用します。
                                 </p>
                             </label>
                             <input id="use-client-side-window-decorations" type="checkbox" switch />
                         </div>
                         <div class="card-group inline-container control-row">
-                            <label for="show-bookmarks-bar">Show bookmarks bar</label>
+                            <label for="show-bookmarks-bar">ブックマークバーを表示</label>
                             <select id="show-bookmarks-bar">
-                                <option value="always">Always</option>
-                                <option value="never">Never</option>
-                                <option value="onHover">Only when hovering the navigation toolbar</option>
-                                <option value="onNewTabPage">Only on the new tab page</option>
+                                <option value="always">常に表示</option>
+                                <option value="never">表示しない</option>
+                                <option value="onHover">ナビゲーションツールバーにカーソルを合わせたときのみ</option>
+                                <option value="onNewTabPage">新しいタブページでのみ</option>
                             </select>
                         </div>
                         <div class="card-group inline-container control-row">
-                            <label for="default-zoom-level">Default page zoom</label>
+                            <label for="default-zoom-level">デフォルトのページ拡大率</label>
                             <div class="setting-controls">
                                 <select id="default-zoom-level"></select>
                                 <button id="zoom-settings" class="secondary-button row-action" hidden>
-                                    Overrides…
+                                    サイト別設定…
                                 </button>
                             </div>
                         </div>
@@ -1129,12 +1136,12 @@
                 </div>
             </div>
 
-            <div class="tab-panel" id="tab-search" data-title="Search">
+            <div class="tab-panel" id="tab-search" data-title="検索">
                 <div class="card">
                     <div class="card-body">
                         <div class="list-section">
                             <div class="list-heading">
-                                <span id="search-engine-title">Search engine</span>
+                                <span id="search-engine-title">検索エンジン</span>
                             </div>
                             <div
                                 id="search-engine"
@@ -1143,12 +1150,12 @@
                                 aria-labelledby="search-engine-title"
                             ></div>
                             <div class="list-footer">
-                                <button id="search-settings" class="link-button">Custom search engines…</button>
+                                <button id="search-settings" class="link-button">カスタム検索エンジン…</button>
                             </div>
                         </div>
                         <div class="card-group inline-container control-row search-suggestions-row">
                             <label for="search-suggestions-enabled">
-                                Show search suggestions
+                                検索候補を表示
                                 <p id="search-suggestions-description" class="description"></p>
                             </label>
                             <input
@@ -1162,29 +1169,29 @@
                 </div>
             </div>
 
-            <div class="tab-panel" id="tab-browsing" data-title="Startup and browsing">
-                <h3 class="card-title">Startup</h3>
+            <div class="tab-panel" id="tab-browsing" data-title="起動時とブラウジング">
+                <h3 class="card-title">起動時</h3>
                 <div class="card">
                     <div class="card-body">
                         <div class="card-group inline-container hidden" id="default-browser-group">
                             <label id="default-browser-label">
-                                Default browser
+                                デフォルトのブラウザ
                                 <p id="default-browser-status" class="description" role="status"></p>
                             </label>
-                            <button id="make-default-browser" class="secondary-button">Make default</button>
+                            <button id="make-default-browser" class="secondary-button">デフォルトに設定</button>
                         </div>
                         <div class="card-group inline-container control-row">
-                            <label for="restore-previous-session">Restore previous windows and tabs</label>
+                            <label for="restore-previous-session">前回のウィンドウとタブを復元する</label>
                             <input id="restore-previous-session" type="checkbox" switch />
                         </div>
                         <div class="card-group inline-container control-row">
-                            <label for="new-tab-page-url">New tab page URL</label>
+                            <label for="new-tab-page-url">新しいタブページのURL</label>
                             <div class="input-with-reset">
                                 <input id="new-tab-page-url" type="url" spellcheck="false" />
                                 <button
                                     id="new-tab-page-url-reset"
                                     class="input-reset-button row-action hidden"
-                                    title="Restore default"
+                                    title="デフォルトに戻す"
                                 >
                                     &times;
                                 </button>
@@ -1193,32 +1200,32 @@
                     </div>
                 </div>
 
-                <h3 class="card-title">Browsing</h3>
+                <h3 class="card-title">ブラウジング</h3>
                 <div class="card">
                     <div class="card-body">
                         <div class="card-group inline-container control-row">
                             <label for="languages-settings">
-                                Website languages
+                                ウェブサイトの言語
                                 <p class="description">
-                                    Languages that websites are asked to use, in order of preference.
+                                    ウェブサイトに表示を優先的に要求する言語の順序です。
                                 </p>
                             </label>
-                            <button id="languages-settings" class="secondary-button">Edit…</button>
+                            <button id="languages-settings" class="secondary-button">編集…</button>
                         </div>
                         <div class="card-group inline-container control-row">
                             <label for="enable-autoscroll">
-                                Use autoscrolling
+                                オートスクロールを使用
                                 <p class="description">
-                                    Scroll pages by pressing the middle mouse button and moving the mouse.
+                                    マウスの中央ボタンを押しながらマウスを動かしてページをスクロールします。
                                 </p>
                             </label>
                             <input id="enable-autoscroll" type="checkbox" switch />
                         </div>
                         <div class="card-group inline-container control-row" id="enable-primary-paste-group">
                             <label for="enable-primary-paste">
-                                Paste with the middle mouse button
+                                マウスの中央ボタンで貼り付け
                                 <p class="description">
-                                    Paste text from the clipboard when the middle mouse button is clicked.
+                                    マウスの中央ボタンをクリックしたときにクリップボードからテキストを貼り付けます。
                                 </p>
                             </label>
                             <input id="enable-primary-paste" type="checkbox" switch />
@@ -1227,46 +1234,45 @@
                 </div>
             </div>
 
-            <div class="tab-panel" id="tab-memory" data-title="Memory">
-                <h3 class="card-title">Tabs</h3>
+            <div class="tab-panel" id="tab-memory" data-title="メモリ">
+                <h3 class="card-title">タブ</h3>
                 <div class="card">
                     <div class="card-body">
                         <div class="card-group inline-container control-row">
                             <label for="discard-hidden-tabs-after">
-                                Unload tabs you haven’t looked at
+                                しばらく見ていないタブをアンロードする
                                 <p class="description">
-                                    Free the memory of tabs in the background. A tab reloads when you return to it. Tabs
-                                    that play sound, download, or have unsaved changes stay loaded.
+                                    バックグラウンドのタブのメモリを解放します。タブに戻ると再読み込みされます。音声を再生中、ダウンロード中、または未保存の変更があるタブは読み込まれたままになります。
                                 </p>
                             </label>
                             <select id="discard-hidden-tabs-after">
-                                <option value="0">Never</option>
-                                <option value="30">After 30 minutes</option>
-                                <option value="60">After 1 hour</option>
-                                <option value="120">After 2 hours</option>
-                                <option value="240">After 4 hours</option>
-                                <option value="480">After 8 hours</option>
+                                <option value="0">しない</option>
+                                <option value="30">30分後</option>
+                                <option value="60">1時間後</option>
+                                <option value="120">2時間後</option>
+                                <option value="240">4時間後</option>
+                                <option value="480">8時間後</option>
                             </select>
                         </div>
                         <div class="card-group inline-container control-row">
                             <label for="tab-processes">
-                                Let tabs share a process
+                                タブ間でプロセスを共有する
                                 <p class="description">
-                                    Tabs that share a process use less memory, but if one of them crashes, the others
-                                    crash with it. Tabs of the same subdomain are on mail.example.com, and tabs of the
-                                    same site are anywhere on example.com.
+                                    プロセスを共有するとメモリ使用量を抑えられますが、1つのタブがクラッシュすると他のタブも同時にクラッシュします。同じサブドメインのタブは
+                                    mail.example.com などの単位、同じサイトのタブは example.com
+                                    全体の単位で共有されます。
                                 </p>
                             </label>
                             <select id="tab-processes">
-                                <option value="perTab">Never</option>
-                                <option value="perOrigin">Same subdomain</option>
-                                <option value="perSite">Same site</option>
+                                <option value="perTab">共有しない</option>
+                                <option value="perOrigin">同じサブドメイン</option>
+                                <option value="perSite">同じサイト</option>
                             </select>
                         </div>
                         <div class="card-group inline-container control-row">
                             <label for="keep-spare-web-content-process">
-                                Keep a process ready for new tabs
-                                <p class="description">Opens new tabs faster, but uses more memory.</p>
+                                新しいタブ用のプロセスを事前に待機させる
+                                <p class="description">新しいタブを速く開けますが、メモリ使用量が増えます。</p>
                             </label>
                             <input id="keep-spare-web-content-process" type="checkbox" switch />
                         </div>
@@ -1274,161 +1280,157 @@
                 </div>
             </div>
 
-            <div class="tab-panel" id="tab-privacy" data-title="Privacy and security">
-                <h3 class="card-title">Browsing data</h3>
+            <div class="tab-panel" id="tab-privacy" data-title="プライバシーとセキュリティ">
+                <h3 class="card-title">閲覧データ</h3>
                 <div class="card">
                     <div class="card-body">
                         <p id="browsing-data-total-size" class="card-group"></p>
                         <div class="card-group inline-container control-row">
-                            <label for="browsing-data-settings">Clear browsing data</label>
-                            <button id="browsing-data-settings" class="secondary-button">Clear…</button>
+                            <label for="browsing-data-settings">閲覧データを消去</label>
+                            <button id="browsing-data-settings" class="secondary-button">消去…</button>
                         </div>
                     </div>
                 </div>
 
-                <h3 class="card-title">Websites</h3>
+                <h3 class="card-title">ウェブサイト</h3>
                 <div class="card">
                     <div class="card-body">
                         <div class="card-group inline-container control-row">
                             <label for="global-privacy-control-toggle">
                                 Global Privacy Control
-                                <p class="description">Tell websites not to sell or share your data.</p>
+                                <p class="description">ウェブサイトに対し、データの販売や共有を行わないよう要求します。</p>
                             </label>
                             <input id="global-privacy-control-toggle" type="checkbox" switch />
                         </div>
                     </div>
                 </div>
 
-                <h3 class="card-title">Passkeys</h3>
+                <h3 class="card-title">パスキー</h3>
                 <div class="card">
                     <div class="card-body">
                         <div class="card-group inline-container control-row">
                             <label for="passkeys-show">
-                                Passkeys in Ladybird
+                                Ladybirdに保存されたパスキー
                                 <p id="passkeys-description" class="description">
-                                    Ladybird keeps the passkeys that you create with it on this device. Passkeys on a
-                                    security key are not listed here.
+                                    Ladybirdで作成したパスキーはこのデバイスに保存されます。セキュリティキーに保存されたパスキーはここには表示されません。
                                 </p>
                             </label>
-                            <button id="passkeys-show" class="secondary-button">Show…</button>
+                            <button id="passkeys-show" class="secondary-button">表示…</button>
                         </div>
                         <div id="passkeys-list"></div>
                     </div>
                 </div>
 
-                <h3 class="card-title">Automatic connections</h3>
+                <h3 class="card-title">自動接続</h3>
                 <p class="description">
-                    Services are automatic connections Ladybird makes for browser features in the background. These
-                    controls do not affect normal browsing or actions you explicitly request, such as updating filter
-                    lists.
+                    サービスとは、ブラウザ機能のためにLadybirdがバックグラウンドで行う自動接続のことです。これらの設定は、通常のブラウジングやフィルターリストの手動更新など、明示的に実行した操作には影響しません。
                 </p>
 
                 <div class="card card-body">
                     <div class="card-group inline-container control-row">
                         <label for="allow-services-network-access">
-                            Allow automatic service connections
-                            <p class="description">Let individually enabled services connect in the background.</p>
+                            サービスの自動接続を許可
+                            <p class="description">個別に有効にしたサービスがバックグラウンドで接続できるようにします。</p>
                         </label>
                         <input id="allow-services-network-access" type="checkbox" switch />
                     </div>
                     <div class="card-group inline-container control-row">
                         <label for="filter-list-updates">
-                            Filter list updates
+                            フィルターリストの更新
                             <p class="description">
-                                Periodically download updates for enabled filter list subscriptions.
+                                有効なフィルターリスト購読の更新を定期的にダウンロードします。
                             </p>
                         </label>
                         <input id="filter-list-updates" type="checkbox" switch />
                     </div>
                     <div class="card-group inline-container control-row">
                         <label for="update-checks">
-                            Update checks
+                            アップデートの確認
                             <p id="update-checks-description" class="description">
-                                Ladybird tells you when a newer version is available. Shares your version and system
-                                type, without an identifier.
+                                新しいバージョンが利用可能になったときに通知します。識別子を含めずに、バージョンとシステムの種類のみを送信します。
                             </p>
                         </label>
                         <input id="update-checks" type="checkbox" switch />
                     </div>
                 </div>
                 <p id="services-paused-note" class="description hidden" role="status">
-                    Automatic service connections are paused. Individual service choices are preserved.
+                    サービスの自動接続は一時停止されています。個別のサービス設定は保持されます。
                 </p>
             </div>
 
-            <div class="tab-panel" id="tab-permissions" data-title="Permissions">
+            <div class="tab-panel" id="tab-permissions" data-title="権限">
                 <div class="card">
                     <div class="card-body">
                         <div class="card-group inline-container control-row">
                             <label for="autoplay-policy">
-                                Autoplay
-                                <p class="description">Sites can play audio and video on their own.</p>
+                                自動再生
+                                <p class="description">サイトが音声や動画を自動的に再生できます。</p>
                             </label>
                             <span id="autoplay-forcibly-enabled" class="forcibly-enabled hidden">
-                                This setting is controlled via the command line
+                                この設定はコマンドラインから制御されています
                             </span>
                             <div id="autoplay-controls" class="setting-controls">
                                 <select id="autoplay-policy">
-                                    <option value="allow-audio-and-video">Allow audio and video</option>
-                                    <option value="block-audio">Block audio</option>
-                                    <option value="block-audio-and-video">Block audio and video</option>
+                                    <option value="allow-audio-and-video">音声と動画を許可</option>
+                                    <option value="block-audio">音声をブロック</option>
+                                    <option value="block-audio-and-video">音声と動画をブロック</option>
                                 </select>
-                                <button id="autoplay-settings" class="secondary-button row-action">Exceptions…</button>
+                                <button id="autoplay-settings" class="secondary-button row-action">例外…</button>
                             </div>
                         </div>
                         <div class="card-group inline-container control-row">
                             <label for="camera-policy">
-                                Camera
-                                <p class="description">Sites can ask to use your camera.</p>
+                                カメラ
+                                <p class="description">サイトがカメラの使用許可を求めることができます。</p>
                             </label>
                             <div class="setting-controls">
                                 <input id="camera-policy" type="checkbox" switch />
-                                <button id="camera-settings" class="secondary-button row-action">Exceptions…</button>
+                                <button id="camera-settings" class="secondary-button row-action">例外…</button>
                             </div>
                         </div>
                         <div class="card-group inline-container control-row">
                             <label for="geolocation-policy">
-                                Location
-                                <p class="description">Sites can ask to know your location.</p>
+                                位置情報
+                                <p class="description">サイトが位置情報の取得許可を求めることができます。</p>
                             </label>
                             <div class="setting-controls">
                                 <input id="geolocation-policy" type="checkbox" switch />
                                 <button id="geolocation-settings" class="secondary-button row-action">
-                                    Exceptions…
+                                    例外…
                                 </button>
                             </div>
                         </div>
                         <div class="card-group inline-container control-row">
                             <label for="microphone-policy">
-                                Microphone
-                                <p class="description">Sites can ask to use your microphone.</p>
+                                マイク
+                                <p class="description">サイトがマイクの使用許可を求めることができます。</p>
                             </label>
                             <div class="setting-controls">
                                 <input id="microphone-policy" type="checkbox" switch />
                                 <button id="microphone-settings" class="secondary-button row-action">
-                                    Exceptions…
+                                    例外…
                                 </button>
                             </div>
                         </div>
                         <div class="card-group inline-container control-row">
                             <label for="notifications-policy">
-                                Notifications
-                                <p class="description">Sites can ask to send you notifications.</p>
+                                通知
+                                <p class="description">サイトが通知の送信許可を求めることができます。</p>
                             </label>
                             <div class="setting-controls">
                                 <input id="notifications-policy" type="checkbox" switch />
                                 <button id="notifications-settings" class="secondary-button row-action">
-                                    Exceptions…
+                                    例外…
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="tab-panel" id="tab-blocking" data-title="Content blocking">
+            <div class="tab-panel" id="tab-blocking" data-title="コンテンツブロック">
                 <div class="card card-body">
                     <div class="card-group inline-container control-row">
-                        <label for="enable-content-blocking">Block ads, trackers and more</label>
+                        <label for="enable-content-blocking">広告やトラッカーなどをブロック</label>
                         <input id="enable-content-blocking" type="checkbox" switch />
                     </div>
                     <template id="filter-list-row">
@@ -1438,15 +1440,15 @@
                                 <span class="label"></span>
                                 <span class="description"></span>
                             </label>
-                            <button class="link-button row-action">Remove</button>
+                            <button class="link-button row-action">削除</button>
                         </div>
                     </template>
                     <div class="card-group list-section">
                         <div class="list-heading">
-                            <span>Filter lists</span>
+                            <span>フィルターリスト</span>
                             <span>
                                 <button id="update-content-blocker-lists" class="link-button">
-                                    Update enabled lists
+                                    有効なリストを更新
                                 </button>
                                 <button
                                     id="add-filter-list"
@@ -1454,28 +1456,29 @@
                                     aria-expanded="false"
                                     aria-controls="add-filter-list-form"
                                 >
-                                    Add filter list…
+                                    フィルターリストを追加…
                                 </button>
                             </span>
                         </div>
                         <div id="content-blocker-lists" class="boxed-list"></div>
                         <div id="add-filter-list-form" class="add-filter-list" hidden>
                             <p class="description">
-                                Add a filter list maintained by a source you trust. Automatic updates reveal your IP
-                                address to that source.
+                                信頼できる提供元が管理するフィルターリストを追加してください。自動更新の際には、その提供元にIPアドレスが送信されます。
                             </p>
                             <div class="input-field-container form-row">
                                 <input
                                     id="custom-content-blocker-subscription-url"
                                     type="url"
-                                    placeholder="Filter list URL"
+                                    placeholder="フィルターリストのURL"
                                     spellcheck="false"
                                 />
-                                <button id="add-content-blocker-subscription" class="secondary-button">Add</button>
+                                <button id="add-content-blocker-subscription" class="secondary-button">追加</button>
                             </div>
                             <p id="custom-content-blocker-subscription-status" class="description" role="status"></p>
                             <div class="inline-container">
-                                <p class="description">Or import an Adblock-compatible list stored on this computer.</p>
+                                <p class="description">
+                                    または、このコンピューターに保存されているAdblock互換リストをインポートします。
+                                </p>
                                 <input
                                     id="local-content-blocker-list-picker"
                                     type="file"
@@ -1483,54 +1486,54 @@
                                     hidden
                                 />
                                 <button id="import-local-content-blocker-list" class="secondary-button">
-                                    Import list…
+                                    リストをインポート…
                                 </button>
                             </div>
                             <p id="local-content-blocker-list-status" class="description" role="status"></p>
                         </div>
                         <details class="expandable-list">
-                            <summary>Show language-specific lists</summary>
+                            <summary>言語別リストを表示</summary>
                             <div id="language-content-blocker-lists" class="boxed-list"></div>
                         </details>
                     </div>
 
                     <div id="content-blocker-disabled-sites-section" class="card-group list-section" hidden>
-                        <div class="list-heading"><span>Turned off on</span></div>
+                        <div class="list-heading"><span>無効にしているサイト</span></div>
                         <div id="content-blocker-disabled-sites" class="boxed-list"></div>
                     </div>
 
                     <div class="card-group">
-                        <div class="list-heading"><span>Custom filters</span></div>
+                        <div class="list-heading"><span>カスタムフィルター</span></div>
                         <label for="custom-content-blocker-filters">
-                            Add Adblock-compatible rules, one per line.
+                            Adblock互換のルールを1行に1つずつ入力してください。
                         </label>
                         <textarea id="custom-content-blocker-filters" rows="12" spellcheck="false"></textarea>
                         <div class="button-container">
                             <span id="custom-content-blocker-filters-status" class="description" role="status"></span>
                             <button id="save-custom-content-blocker-filters" class="secondary-button">
-                                Save changes
+                                変更を保存
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="tab-panel" id="tab-feedback" data-title="Feedback">
+            <div class="tab-panel" id="tab-feedback" data-title="フィードバック">
                 <div class="card">
                     <div class="card-body">
                         <div id="show-feedback-button-group" class="card-group inline-container control-row hidden">
-                            <label for="show-feedback-button">Show Feedback button in toolbar</label>
+                            <label for="show-feedback-button">ツールバーにフィードバックボタンを表示</label>
                             <input id="show-feedback-button" type="checkbox" switch />
                         </div>
                         <div class="card-group">
-                            <span id="crash-reports-title">Crash reports</span>
+                            <span id="crash-reports-title">クラッシュレポート</span>
                             <div class="crash-modes" role="radiogroup" aria-labelledby="crash-reports-title">
                                 <label class="crash-mode">
                                     <input type="radio" name="crash-report-sending" value="ask" />
                                     <span class="crash-mode-text">
-                                        Ask me
+                                        毎回確認する
                                         <span class="description">
-                                            Reports are kept on this computer until you review them
+                                            レポートは確認されるまでこのコンピューターに保存されます。
                                         </span>
                                     </span>
                                     <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
@@ -1538,8 +1541,8 @@
                                 <label class="crash-mode">
                                     <input type="radio" name="crash-report-sending" value="never" />
                                     <span class="crash-mode-text">
-                                        Never send
-                                        <span class="description">Nothing is kept</span>
+                                        送信しない
+                                        <span class="description">レポートは保存されません。</span>
                                     </span>
                                     <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
                                 </label>
@@ -1547,62 +1550,62 @@
                         </div>
                         <div id="crash-reports-waiting-group" class="card-group inline-container hidden">
                             <span id="crash-reports-waiting" class="description"></span>
-                            <button id="review-crash-reports" class="secondary-button">Review reports</button>
+                            <button id="review-crash-reports" class="secondary-button">レポートを確認</button>
                         </div>
                         <div class="card-group inline-container control-row">
-                            <label for="open-crash-reports">Open the folder containing saved crash reports.</label>
-                            <button id="open-crash-reports" class="secondary-button">Open folder</button>
+                            <label for="open-crash-reports">保存されたクラッシュレポートのフォルダーを開きます。</label>
+                            <button id="open-crash-reports" class="secondary-button">フォルダーを開く</button>
                         </div>
                         <p id="crash-reports-status" class="description" role="status" hidden></p>
                     </div>
                 </div>
             </div>
 
-            <div class="tab-panel" id="tab-advanced" data-title="Advanced">
+            <div class="tab-panel" id="tab-advanced" data-title="詳細設定">
                 <h3 class="card-title">DNS</h3>
                 <div class="card">
                     <div class="card-body">
                         <span id="dns-forcibly-enabled" class="forcibly-enabled hidden">
-                            This setting is controlled via the command line
+                            この設定はコマンドラインから制御されています
                         </span>
                         <p id="dns-proxy-note" class="description hidden"></p>
 
                         <div class="card-group inline-container control-row" id="dns-settings-container">
-                            <label for="dns-upstream">DNS provider</label>
+                            <label for="dns-upstream">DNSプロバイダー</label>
                             <select id="dns-upstream">
-                                <option value="system">System DNS</option>
-                                <option value="custom">Custom DNS server</option>
+                                <option value="system">システムDNS</option>
+                                <option value="custom">カスタムDNSサーバー</option>
                             </select>
                         </div>
                         <div id="custom-dns-settings" class="hidden">
                             <div class="card-group inline-container control-row">
-                                <label for="dns-type">Type</label>
+                                <label for="dns-type">種類</label>
                                 <select id="dns-type">
-                                    <option value="auto">Auto</option>
+                                    <option value="auto">自動</option>
                                     <option value="udp">UDP</option>
                                     <option value="tls">TLS</option>
                                     <option value="https">HTTPS</option>
                                 </select>
                             </div>
                             <div class="card-group inline-container control-row">
-                                <label for="dns-server">DNS server</label>
+                                <label for="dns-server">DNSサーバー</label>
                                 <input id="dns-server" type="text" spellcheck="false" />
                             </div>
                             <div id="dns-port-row" class="card-group inline-container control-row">
-                                <label for="dns-port">Port</label>
+                                <label for="dns-port">ポート</label>
                                 <input id="dns-port" type="text" placeholder="53" spellcheck="false" />
                             </div>
                             <div id="dns-path-row" class="card-group inline-container control-row hidden">
-                                <label for="dns-path">Path</label>
+                                <label for="dns-path">パス</label>
                                 <input id="dns-path" type="text" placeholder="/dns-query" spellcheck="false" />
                             </div>
                             <p id="dns-server-status" class="description hidden" role="status"></p>
                             <div class="card-group inline-container control-row">
-                                <label for="dnssec-toggle">Validate DNSSEC locally</label>
+                                <label for="dnssec-toggle">DNSSECをローカルで検証する</label>
                                 <input id="dnssec-toggle" type="checkbox" switch />
                             </div>
                             <div class="card-group inline-container control-row">
-                                <label for="dns-exceptions">Use system DNS for</label>
+                                <label for="dns-exceptions">システムDNSを使用するドメイン</label>
                                 <input
                                     id="dns-exceptions"
                                     type="text"
@@ -1614,7 +1617,7 @@
                     </div>
                 </div>
 
-                <h3 class="card-title">Developer</h3>
+                <h3 class="card-title">開発者向け</h3>
                 <label class="search-container">
                     <svg
                         class="search-icon"
@@ -1631,7 +1634,7 @@
                         id="config-filter"
                         type="search"
                         class="search-input"
-                        placeholder="Filter configuration keys"
+                        placeholder="設定キーを絞り込む"
                         spellcheck="false"
                     />
                 </label>
@@ -1645,39 +1648,39 @@
 
         <dialog id="languages-dialog" closedby="any">
             <div class="dialog-header">
-                <h3 class="dialog-title">Languages</h3>
+                <h3 class="dialog-title">言語</h3>
                 <button id="languages-close" class="close-button dialog-button">&times;</button>
             </div>
             <div class="dialog-body">
-                <p class="description">Choose languages for websites in order of preference</p>
+                <p class="description">ウェブサイトで使用する言語を優先順位の高い順に選択してください。</p>
                 <div id="languages-list" class="dialog-list"></div>
                 <div class="dialog-controls">
                     <select id="languages-select">
-                        <option value="">Select a language to add…</option>
+                        <option value="">追加する言語を選択…</option>
                     </select>
-                    <button id="languages-add" class="primary-button" disabled>Add</button>
+                    <button id="languages-add" class="primary-button" disabled>追加</button>
                 </div>
             </div>
         </dialog>
 
         <dialog id="search-dialog" closedby="any">
             <div class="dialog-header">
-                <h3 class="dialog-title">Search settings</h3>
+                <h3 class="dialog-title">検索設定</h3>
                 <button id="search-close" class="close-button dialog-button">&times;</button>
             </div>
             <div class="dialog-body" style="height: 300px">
-                <p class="description">Manage custom search engines</p>
+                <p class="description">カスタム検索エンジンの管理</p>
                 <div id="search-list" class="dialog-list"></div>
             </div>
             <div class="dialog-form">
                 <div class="form-group">
-                    <label for="search-custom-name">Search engine name</label>
-                    <input id="search-custom-name" type="text" placeholder="Example" />
+                    <label for="search-custom-name">検索エンジン名</label>
+                    <input id="search-custom-name" type="text" placeholder="例: Example" />
                 </div>
                 <div class="form-group">
                     <label for="search-custom-url">
-                        Search URL
-                        <p class="description">Use %s as a placeholder for the search query</p>
+                        検索URL
+                        <p class="description">検索クエリのプレースホルダーとして %s を使用してください。</p>
                     </label>
                     <input
                         id="search-custom-url"
@@ -1688,9 +1691,9 @@
                 </div>
                 <div class="form-group">
                     <label for="search-custom-suggestions-url">
-                        Suggestions URL (optional)
+                        検索候補URL（任意）
                         <p class="description">
-                            Use %s for the query. The response must use the OpenSearch JSON format.
+                            クエリには %s を使用してください。レスポンスはOpenSearch JSON形式である必要があります。
                         </p>
                     </label>
                     <input
@@ -1701,7 +1704,7 @@
                     />
                 </div>
                 <div class="dialog-controls">
-                    <button id="search-custom-add" class="primary-button">Add&nbsp;engine</button>
+                    <button id="search-custom-add" class="primary-button">エンジンを追加</button>
                 </div>
             </div>
         </dialog>
@@ -1712,78 +1715,78 @@
                 <button id="site-settings-close" class="close-button dialog-button">&times;</button>
             </div>
             <div class="dialog-body">
-                <label>Site exceptions</label>
+                <label>サイトの例外</label>
                 <div id="site-settings-list" class="dialog-list"></div>
                 <div class="dialog-controls">
                     <input id="site-settings-input" type="text" placeholder="https://example.com" spellcheck="false" />
-                    <select id="site-settings-decision" aria-label="Site policy"></select>
-                    <button id="site-settings-add" class="primary-button">Add&nbsp;site</button>
+                    <select id="site-settings-decision" aria-label="サイトのポリシー"></select>
+                    <button id="site-settings-add" class="primary-button">サイトを追加</button>
                 </div>
             </div>
             <div class="dialog-footer">
-                <button id="site-settings-remove-all" class="secondary-button">Remove all sites</button>
+                <button id="site-settings-remove-all" class="secondary-button">すべてのサイトを削除</button>
             </div>
         </dialog>
 
         <dialog id="host-settings" closedby="any" aria-labelledby="host-settings-title">
             <div class="dialog-header">
                 <h3 id="host-settings-title" class="dialog-title"></h3>
-                <button id="host-settings-close" class="close-button dialog-button" aria-label="Close">&times;</button>
+                <button id="host-settings-close" class="close-button dialog-button" aria-label="閉じる">&times;</button>
             </div>
             <div class="dialog-body">
-                <p>Sites without an override use the default setting.</p>
+                <p>個別に設定されていないサイトにはデフォルト設定が適用されます。</p>
                 <div id="host-settings-list" class="dialog-list"></div>
             </div>
             <div class="dialog-footer">
-                <button id="host-settings-reset-all" class="secondary-button">Reset all</button>
+                <button id="host-settings-reset-all" class="secondary-button">すべてリセット</button>
             </div>
         </dialog>
 
         <dialog id="browsing-data-settings-dialog" closedby="any">
             <div class="dialog-header">
-                <h3 class="dialog-title">Clear browsing data</h3>
+                <h3 class="dialog-title">閲覧データを消去</h3>
                 <button id="browsing-data-settings-close" class="close-button dialog-button">&times;</button>
             </div>
             <div class="dialog-body" style="height: auto">
                 <div class="input-field-container control-row">
-                    <label for="clear-browsing-data-time-range">Remove&nbsp;browsing&nbsp;data&nbsp;from:</label>
+                    <label for="clear-browsing-data-time-range">消去する期間:</label>
                     <select id="clear-browsing-data-time-range">
-                        <option value="lastHour">Last hour</option>
-                        <option value="last4Hours">Last 4 hours</option>
-                        <option value="today">Today</option>
-                        <option value="all" selected>All time</option>
+                        <option value="lastHour">過去1時間</option>
+                        <option value="last4Hours">過去4時間</option>
+                        <option value="today">今日</option>
+                        <option value="all" selected>全期間</option>
                     </select>
                 </div>
                 <div class="input-field-container control-row">
                     <input id="clear-browsing-data-cached-files" type="checkbox" value="" checked />
                     <label for="clear-browsing-data-cached-files">
-                        Cached files<span id="clear-browsing-data-cached-files-size"></span>
-                        <p class="description">Remove items that help pages load faster</p>
+                        キャッシュされたファイル<span id="clear-browsing-data-cached-files-size"></span>
+                        <p class="description">ページの読み込みを高速化するためのデータを削除します。</p>
                     </label>
                 </div>
                 <div class="input-field-container control-row">
                     <input id="clear-browsing-data-history" type="checkbox" value="" checked />
                     <label for="clear-browsing-data-history">
-                        Browsing history
-                        <p class="description">Remove visited pages from history and address bar suggestions</p>
+                        閲覧履歴
+                        <p class="description">アクセスしたページを履歴およびアドレスバーの候補から削除します。</p>
                     </label>
                 </div>
                 <div class="input-field-container control-row">
                     <input id="clear-browsing-data-download-history" type="checkbox" value="" checked />
                     <label for="clear-browsing-data-download-history">
-                        Download history
-                        <p class="description">Remove records of downloaded files, but keep the files themselves</p>
+                        ダウンロード履歴
+                        <p class="description">ダウンロードしたファイルの記録を削除します（ファイル本体は残ります）。</p>
                     </label>
                 </div>
                 <div class="input-field-container control-row">
                     <input id="clear-browsing-data-site-data" type="checkbox" value="" checked />
                     <label for="clear-browsing-data-site-data">
-                        Cookies and site data<span id="clear-browsing-data-site-data-size"></span>
-                        <p class="description">Remove items that may sign you out of most sites</p>
+                        Cookieとサイトデータ<span id="clear-browsing-data-site-data-size"></span>
+                        <p class="description">削除すると、ほとんどのサイトからサインアウトされる場合があります。</p>
                     </label>
                 </div>
                 <div class="button-container">
-                    <button id="clear-browsing-data-remove-data" class="secondary-button">Remove data</button>
+                    <button id="clear-browsing-data-remove-data" class="secondary-button">データを削除</button>
                 </div>
             </div>
         </dialog>

@@ -180,8 +180,13 @@ elseif (MSVC)
     # TODO: Use export macros everywhere
     set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 
-    # full symbolic debugginng information
-    add_cxx_compile_options(/Z7)
+    # Treat source and execution character sets as UTF-8
+    add_cxx_compile_options(/utf-8)
+
+    # full symbolic debugginng information (skip in Release when symbol files are disabled)
+    if (LADYBIRD_GENERATE_SYMBOL_FILES OR NOT CMAKE_BUILD_TYPE STREQUAL "Release")
+        add_cxx_compile_options(/Z7)
+    endif()
 
     # Compiler options
     # disable exceptions

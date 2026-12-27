@@ -396,9 +396,9 @@ WindowControlButtons create_window_control_buttons(QWidget& parent, char const* 
     layout->setSpacing(0);
     layout->setContentsMargins(0, 0, 0, 0);
 
-    auto* minimize = new WindowControlButton(ControlButton::Minimize, "Minimize", icon_size, button_size, container);
-    auto* maximize = new WindowControlButton(ControlButton::Maximize, "Maximize", icon_size, button_size, container);
-    auto* close = new WindowControlButton(ControlButton::Close, "Close", icon_size, button_size, container);
+    auto* minimize = new WindowControlButton(ControlButton::Minimize, "最小化", icon_size, button_size, container);
+    auto* maximize = new WindowControlButton(ControlButton::Maximize, "最大化", icon_size, button_size, container);
+    auto* close = new WindowControlButton(ControlButton::Close, "閉じる", icon_size, button_size, container);
     auto const& desktop_buttons = desktop_window_buttons();
     for (auto button : desktop_buttons.order) {
         switch (button) {

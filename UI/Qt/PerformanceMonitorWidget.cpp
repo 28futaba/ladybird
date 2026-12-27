@@ -51,10 +51,8 @@ void PerformanceMonitorWidget::set_stats(WebView::TabPerformanceStats const& sta
     m_stats = stats;
     if (m_stats.other_tabs_sharing_processes == 0)
         setToolTip({});
-    else if (m_stats.other_tabs_sharing_processes == 1)
-        setToolTip("* CPU and memory are for processes this tab shares with 1 other tab.");
     else
-        setToolTip(QString("* CPU and memory are for processes this tab shares with %1 other tabs.").arg(m_stats.other_tabs_sharing_processes));
+        setToolTip(QString("* CPU とメモリは、このタブが他の %1 個のタブと共有しているプロセスの値です。").arg(m_stats.other_tabs_sharing_processes));
     update();
 }
 

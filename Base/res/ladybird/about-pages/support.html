@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
     <head>
         <meta charset="UTF-8" />
         <meta name="color-scheme" content="light dark" />
-        <title>Support</title>
+        <title>サポート情報</title>
         <link rel="icon" type="image/svg+xml" href="resource://icons/16x16/page-support.svg" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/ladybird.css" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/about-pages/webui.css" />
@@ -191,26 +191,40 @@
                     display: none;
                 }
             }
+
+            .unofficial-notice {
+                margin: 0 0 18px 0;
+                padding: 12px 14px;
+                border-left: 3px solid var(--warning);
+                border-radius: 8px;
+                background-color: var(--tile);
+                color: var(--body);
+                font-size: 12px;
+                line-height: 1.5;
+            }
         </style>
     </head>
     <body>
         <header>
-            <h1>Support</h1>
+            <h1>サポート情報</h1>
         </header>
+        <p class="unofficial-notice" role="note">
+            ご注意: これは非公式日本語化ビルド（作成: 28futaba）です。このビルドに関する不具合やクラッシュについて、Ladybird の公式開発チーム（アップストリーム）へバグ報告を送信することは原則としてお控えください。
+        </p>
 
-        <div class="card-title">System</div>
+        <div class="card-title">システム</div>
         <div class="card">
             <div class="card-body" id="system"></div>
         </div>
 
-        <div class="card-title">Platform features</div>
+        <div class="card-title">プラットフォーム機能</div>
         <div class="card">
             <div class="card-body">
                 <div id="feature-grid">
                     <div class="feature-row heading">
-                        <div>Feature</div>
-                        <div class="process">Process</div>
-                        <div>Status</div>
+                        <div>機能</div>
+                        <div class="process">プロセス</div>
+                        <div>状態</div>
                     </div>
                 </div>
             </div>
@@ -219,7 +233,7 @@
         <div class="card">
             <div class="card-body">
                 <details>
-                    <summary>Full report</summary>
+                    <summary>完全なレポート</summary>
                     <pre id="report"></pre>
                 </details>
             </div>
@@ -239,6 +253,16 @@
 
             let report = null;
 
+            const stateLabels = {
+                Enabled: "有効",
+                Unsupported: "非対応",
+                Blocklisted: "ブロックリスト対象",
+                "Disabled by user": "ユーザーにより無効化",
+                "Blocked by dependency": "依存関係によりブロック",
+                "Failed at runtime": "実行時に失敗",
+                "Not built": "ビルドに含まれていません",
+            };
+
             function stateClass(state) {
                 return "state-" + state.toLowerCase().replaceAll(" ", "-");
             }
@@ -254,11 +278,11 @@
                     const blockingFeature = document.createElement("span");
                     blockingFeature.className = "status-feature";
                     blockingFeature.textContent = feature.blocked_by;
-                    state.append("Blocked by ", blockingFeature);
+                    state.append(blockingFeature, " によりブロック");
                 } else if (feature.forced) {
-                    state.textContent = "Enabled (forced)";
+                    state.textContent = "有効（強制）";
                 } else {
-                    state.textContent = feature.state;
+                    state.textContent = stateLabels[feature.state] ?? feature.state;
                 }
                 status.append(state);
 
@@ -300,7 +324,7 @@
                         if (feature.id === focusedFeatureId) toggleToFocus = toggle;
                         const isCollapsed = collapsed.has(feature.id);
                         toggle.textContent = isCollapsed ? "▸" : "▾";
-                        toggle.title = `${isCollapsed ? "Show" : "Hide"} the features that depend on this one`;
+                        toggle.title = `この機能に依存する機能を${isCollapsed ? "表示" : "非表示"}`;
                         toggle.addEventListener("click", () => {
                             if (collapsed.has(feature.id)) collapsed.delete(feature.id);
                             else collapsed.add(feature.id);
@@ -349,8 +373,8 @@
             }
 
             function physicalDeviceType(value) {
-                const types = ["Other", "Integrated GPU", "Discrete GPU", "Virtual GPU", "CPU"];
-                return types[value] ?? `Unknown (${value})`;
+                const types = ["その他", "内蔵 GPU", "外付け GPU", "仮想 GPU", "CPU"];
+                return types[value] ?? `不明 (${value})`;
             }
 
             function vulkanVersion(value) {
@@ -372,7 +396,7 @@
             }
 
             function yesNo(value) {
-                return value ? "Yes" : "No";
+                return value ? "はい" : "いいえ";
             }
 
             function appendSection(title, entries) {
@@ -411,17 +435,17 @@
                         type: "file",
                         video: { contentType, width: 1920, height: 1080, bitrate: 8_000_000, framerate: 30 },
                     });
-                    if (!info.supported) return "Not supported";
-                    return info.powerEfficient ? "Hardware" : "Software";
+                    if (!info.supported) return "非対応";
+                    return info.powerEfficient ? "ハードウェア" : "ソフトウェア";
                 } catch {
-                    return "Unknown";
+                    return "不明";
                 }
             }
 
             function appendVideoDecodingSection() {
                 const descriptions = appendSection(
-                    "Video decoding at 1080p",
-                    videoDecodingQueries.map(([name]) => [name, "Checking…"])
+                    "1080p 動画デコード",
+                    videoDecodingQueries.map(([name]) => [name, "確認中…"])
                 );
                 videoDecodingQueries.forEach(([, contentType], index) => {
                     describeVideoDecoding(contentType).then(text => {
@@ -433,22 +457,22 @@
             // What the GPU reported for decoding a codec through Vulkan, worded after Vulkan's flags, before any feature
             // decided whether to use it.
             function describeVulkanVideoDecoding(codec) {
-                if (!codec.supported) return "Not supported";
-                const capabilities = ["Supported"];
-                if (codec.dpb_and_output_coincide) capabilities.push("DPB and output coincide");
-                if (codec.dpb_and_output_distinct) capabilities.push("DPB and output distinct");
-                if (codec.dpb_supports_drm_format_modifiers) capabilities.push("DPB supports DRM format modifiers");
-                return capabilities.join(", ");
+                if (!codec.supported) return "非対応";
+                const capabilities = ["対応"];
+                if (codec.dpb_and_output_coincide) capabilities.push("DPB と出力が一致");
+                if (codec.dpb_and_output_distinct) capabilities.push("DPB と出力が分離");
+                if (codec.dpb_supports_drm_format_modifiers) capabilities.push("DPB が DRM フォーマット修飾子に対応");
+                return capabilities.join("、");
             }
 
             function describeGpuVideoDecoding(gpu) {
                 if (gpu.cannot_decode_video_because)
-                    return [["Vulkan video decoding", gpu.cannot_decode_video_because]];
+                    return [["Vulkan 動画デコード", gpu.cannot_decode_video_because]];
                 return [
-                    ["H.264 through Vulkan", describeVulkanVideoDecoding(gpu.h264)],
-                    ["HEVC through Vulkan", describeVulkanVideoDecoding(gpu.h265)],
-                    ["VP9 through Vulkan", describeVulkanVideoDecoding(gpu.vp9)],
-                    ["AV1 through Vulkan", describeVulkanVideoDecoding(gpu.av1)],
+                    ["Vulkan 経由の H.264", describeVulkanVideoDecoding(gpu.h264)],
+                    ["Vulkan 経由の HEVC", describeVulkanVideoDecoding(gpu.h265)],
+                    ["Vulkan 経由の VP9", describeVulkanVideoDecoding(gpu.vp9)],
+                    ["Vulkan 経由の AV1", describeVulkanVideoDecoding(gpu.av1)],
                 ];
             }
 
@@ -456,7 +480,7 @@
                 return [
                     ["libavcodec", libraryVersion(ffmpeg.avcodec_version)],
                     ["libavutil", libraryVersion(ffmpeg.avutil_version)],
-                    ["Has a Vulkan decoder built for its version", yesNo(ffmpeg.has_vulkan_decoder_for_its_version)],
+                    ["このバージョン向けの Vulkan デコーダーを内蔵", yesNo(ffmpeg.has_vulkan_decoder_for_its_version)],
                 ];
             }
 
@@ -464,35 +488,35 @@
                 systemElement.replaceChildren();
                 const facts = report.facts;
 
-                if (report.probe_failure) appendSection("Probe", [["Failure", report.probe_failure]]);
+                if (report.probe_failure) appendSection("プローブ", [["失敗", report.probe_failure]]);
 
                 const gpu = facts.gpu;
                 if (!report.describes_gpu) {
-                    appendSection("GPU", [["Device", "Not described by this build"]]);
+                    appendSection("GPU", [["デバイス", "このビルドでは情報が提供されていません"]]);
                 } else if (gpu) {
                     appendSection("GPU", [
-                        ["Device", gpu.device_name],
-                        ["Device type", physicalDeviceType(gpu.device_type)],
-                        ["Vendor and device ID", `${hex(gpu.vendor_id)}:${hex(gpu.device_id)}`],
-                        ["Driver", `${gpu.driver_name} ${gpu.driver_info} (driver ID ${gpu.driver_id})`],
+                        ["デバイス", gpu.device_name],
+                        ["デバイス種別", physicalDeviceType(gpu.device_type)],
+                        ["ベンダー / デバイス ID", `${hex(gpu.vendor_id)}:${hex(gpu.device_id)}`],
+                        ["ドライバー", `${gpu.driver_name} ${gpu.driver_info} (ドライバー ID ${gpu.driver_id})`],
                         [
-                            "Driver version",
+                            "ドライバーバージョン",
                             `${driverVersion(gpu.driver_id, gpu.driver_version)} (${hex(gpu.driver_version, 8)})`,
                         ],
                         ["Vulkan", vulkanVersion(gpu.api_version)],
-                        ["Identity", gpu.device_identity],
-                        ["YCbCr sampling", yesNo(gpu.supports_ycbcr_sampling)],
-                        ["Video maintenance 2", yesNo(gpu.supports_video_maintenance2)],
+                        ["識別情報", gpu.device_identity],
+                        ["YCbCr サンプリング", yesNo(gpu.supports_ycbcr_sampling)],
+                        ["Video Maintenance 2", yesNo(gpu.supports_video_maintenance2)],
                         ...describeGpuVideoDecoding(gpu),
                     ]);
                 } else if (!report.probe_failure) {
-                    appendSection("GPU", [["Device", "None described"]]);
+                    appendSection("GPU", [["デバイス", "情報なし"]]);
                 }
 
                 if (report.describes_ffmpeg) {
-                    if (facts.bundled_ffmpeg) appendSection("Bundled FFmpeg", describeFFmpeg(facts.bundled_ffmpeg));
-                    if (facts.system_ffmpeg) appendSection("System FFmpeg", describeFFmpeg(facts.system_ffmpeg));
-                    else appendSection("System FFmpeg", [["Library", "None found"]]);
+                    if (facts.bundled_ffmpeg) appendSection("同梱 FFmpeg", describeFFmpeg(facts.bundled_ffmpeg));
+                    if (facts.system_ffmpeg) appendSection("システム FFmpeg", describeFFmpeg(facts.system_ffmpeg));
+                    else appendSection("システム FFmpeg", [["ライブラリ", "見つかりません"]]);
                 }
 
                 appendVideoDecodingSection();

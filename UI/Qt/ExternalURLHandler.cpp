@@ -293,7 +293,7 @@ void resolve_external_url_handler(URL::URL const& url, String ladybird_desktop_i
                 auto* application_name = g_app_info_get_display_name(app_info);
                 auto name = application_name
                     ? String::from_utf8_with_replacement_character({ application_name, strlen(application_name) })
-                    : "another application"_string;
+                    : MUST(String::from_utf8("別のアプリケーション"sv));
 
                 handler = adopt_ref(*new GIOExternalURLHandler(app_info, move(name), app_is_ladybird));
             }

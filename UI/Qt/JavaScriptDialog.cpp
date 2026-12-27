@@ -138,10 +138,10 @@ JavaScriptDialog::JavaScriptDialog(QWidget* parent)
     m_password_text = new NativeTextEditingLineEdit(m_panel);
     m_password_text->setObjectName("LadybirdJavaScriptDialogPassword");
     m_password_text->setEchoMode(QLineEdit::Password);
-    m_password_text->setPlaceholderText("Password");
+    m_password_text->setPlaceholderText("パスワード");
     panel_layout->addWidget(m_password_text);
 
-    m_block_further_dialogs = new PopoverCheckBox("Don't let this site show more dialogs", m_panel);
+    m_block_further_dialogs = new PopoverCheckBox("このサイトからの追加のダイアログ表示をブロックする", m_panel);
     m_block_further_dialogs->setObjectName("LadybirdJavaScriptDialogBlockFurtherDialogs");
     panel_layout->addWidget(m_block_further_dialogs);
 
@@ -178,7 +178,7 @@ void JavaScriptDialog::show_alert(QString const& title, QString const& message, 
 
 void JavaScriptDialog::show_before_unload(QString const& title)
 {
-    open(Type::BeforeUnload, title, "Leave this page? Your changes may not be saved.");
+    open(Type::BeforeUnload, title, "このページを離れますか？変更内容が保存されない可能性があります。");
 }
 
 void JavaScriptDialog::show_confirm(QString const& title, QString const& message, OfferToBlockFurtherDialogs offer_to_block_further_dialogs)
@@ -232,7 +232,7 @@ void JavaScriptDialog::open(Type type, QString const& title, QString const& mess
     auto asks_for_text = type == Type::Prompt || type == Type::Authentication;
     m_prompt_text->setVisible(asks_for_text);
     m_prompt_text->setText(default_text);
-    m_prompt_text->setPlaceholderText(type == Type::Authentication ? "Username" : "");
+    m_prompt_text->setPlaceholderText(type == Type::Authentication ? "ユーザー名" : "");
     m_password_text->setVisible(type == Type::Authentication);
     m_password_text->clear();
     m_block_further_dialogs->setChecked(false);
@@ -250,15 +250,19 @@ void JavaScriptDialog::open(Type type, QString const& title, QString const& mess
     }
     auto* ok_button = m_button_box->button(QDialogButtonBox::Ok);
     auto* cancel_button = m_button_box->button(QDialogButtonBox::Cancel);
+    if (ok_button)
+        ok_button->setText("OK");
+    if (cancel_button)
+        cancel_button->setText("キャンセル");
     if (type == Type::BeforeUnload) {
         VERIFY(ok_button);
         VERIFY(cancel_button);
-        ok_button->setText("Leave");
-        cancel_button->setText("Stay");
+        ok_button->setText("このページを離れる");
+        cancel_button->setText("このページにとどまる");
     }
     if (type == Type::Authentication) {
         VERIFY(ok_button);
-        ok_button->setText("Sign In");
+        ok_button->setText("サインイン");
     }
     if (ok_button)
         ok_button->setDefault(!asks_for_text);

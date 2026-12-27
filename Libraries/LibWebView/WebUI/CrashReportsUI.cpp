@@ -20,23 +20,23 @@ static StringView plain_process_name(StringView process)
 {
     // NB: Reports saved before the processes were named after their executables use the former names.
     if (process == "ladybird-gpu"sv || process == "Compositor"sv)
-        return "Graphics process"sv;
+        return "グラフィックプロセス"sv;
     if (process == "ladybird-render"sv || process == "WebContent"sv)
-        return "Page"sv;
+        return "ページ"sv;
     if (process == "ladybird-net"sv || process == "RequestServer"sv)
-        return "Network process"sv;
+        return "ネットワークプロセス"sv;
     if (process == "ladybird-image"sv || process == "ImageDecoder"sv)
-        return "Image decoder"sv;
+        return "画像デコーダー"sv;
     if (process == "ladybird-media"sv || process == "MediaServer"sv)
-        return "Media process"sv;
+        return "メディアプロセス"sv;
     if (process == "ladybird-audio"sv || process == "AudioServer"sv)
-        return "Audio process"sv;
+        return "オーディオプロセス"sv;
     if (process == "ladybird-camera"sv)
-        return "Camera process"sv;
+        return "カメラプロセス"sv;
     if (process == "ladybird-video"sv || process == "VideoDecoderServer"sv)
-        return "Video decoder"sv;
+        return "動画デコーダー"sv;
     if (process == "ladybird-webrtc"sv || process == "WebRTCClient"sv)
-        return "WebRTC process"sv;
+        return "WebRTC プロセス"sv;
     return "Ladybird"sv;
 }
 
@@ -73,7 +73,7 @@ void CrashReportsUI::crash_reports_changed()
 static CrashReportsUI::ReportSummary read_report_summary(CrashReportStore const& store, ByteString const& name)
 {
     // Only a stack can show that two reports are the same crash, so every other report gets a row of its own.
-    CrashReportsUI::ReportSummary summary { name, "Unreadable report"_string, {} };
+    CrashReportsUI::ReportSummary summary { name, "読み取れないレポート"_string, {} };
 
     // A report that cannot be read still counts as waiting, so it gets a row to delete it from.
     auto report = store.saved_report(name);
@@ -173,9 +173,9 @@ void CrashReportsUI::load_reports()
         serialized_group.set("id"sv, String::from_utf8_with_replacement_character(group.id));
         // A row only names a site when that is the whole truth about the websites it would send.
         if (group.hosts.size() == 1)
-            serialized_group.set("process"sv, MUST(String::formatted("{} on {}", group.process, group.hosts.first())));
+            serialized_group.set("process"sv, MUST(String::formatted("{} ({})", group.process, group.hosts.first())));
         else if (group.hosts.size() > 1)
-            serialized_group.set("process"sv, MUST(String::formatted("{} on {} websites", group.process, group.hosts.size())));
+            serialized_group.set("process"sv, MUST(String::formatted("{} ({} 件のウェブサイト)", group.process, group.hosts.size())));
         else
             serialized_group.set("process"sv, group.process);
         if (group.last_crashed_at.has_value())

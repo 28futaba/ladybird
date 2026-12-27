@@ -37,10 +37,10 @@ function loadSettings(settings) {
 function updateBrowsingDataSizes(sizes) {
     const totalSize = sizes.totalCacheSize + sizes.totalSiteDataSize;
 
-    browsingDataTotalSize.innerText = `Your browsing data is currently using ${byteFormatter.formatBytes(totalSize)} of disk space`;
+    browsingDataTotalSize.innerText = `現在の閲覧データは${byteFormatter.formatBytes(totalSize)}のディスク容量を使用しています`;
 
-    clearBrowsingDataCachedFilesSize.innerText = ` (remove ${byteFormatter.formatBytes(sizes.cacheSizeSinceRequestedTime)})`;
-    clearBrowsingDataSiteDataSize.innerText = ` (remove ${byteFormatter.formatBytes(sizes.siteDataSizeSinceRequestedTime)})`;
+    clearBrowsingDataCachedFilesSize.innerText = `（${byteFormatter.formatBytes(sizes.cacheSizeSinceRequestedTime)}を削除）`;
+    clearBrowsingDataSiteDataSize.innerText = `（${byteFormatter.formatBytes(sizes.siteDataSizeSinceRequestedTime)}を削除）`;
 }
 
 function computeTimeRange() {
@@ -120,12 +120,12 @@ passkeysShow.addEventListener("click", () => {
     ladybird.sendMessage("loadPasskeys");
 });
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+const dateFormatter = new Intl.DateTimeFormat("ja", { dateStyle: "medium" });
 
 function updatePasskeys(data) {
     passkeysList.replaceChildren();
     if (!data.available) {
-        passkeysDescription.textContent = "Ladybird cannot keep passkeys on this device yet.";
+        passkeysDescription.textContent = "Ladybirdはまだこのデバイスにパスキーを保存できません。";
         passkeysShow.disabled = true;
         return;
     }
@@ -133,7 +133,7 @@ function updatePasskeys(data) {
     if (data.failed) {
         const failure = document.createElement("p");
         failure.className = "card-group description";
-        failure.textContent = "Ladybird could not read the passkeys on this device. Try again.";
+        failure.textContent = "このデバイス上のパスキーを読み込めませんでした。もう一度お試しください。";
         passkeysList.appendChild(failure);
         return;
     }
@@ -142,7 +142,7 @@ function updatePasskeys(data) {
     if (data.passkeys.length === 0) {
         const empty = document.createElement("p");
         empty.className = "card-group description";
-        empty.textContent = "There are no passkeys in Ladybird.";
+        empty.textContent = "Ladybirdに保存されているパスキーはありません。";
         passkeysList.appendChild(empty);
         return;
     }
@@ -155,15 +155,15 @@ function updatePasskeys(data) {
         label.textContent = passkey.site;
         const account = document.createElement("p");
         account.className = "description";
-        account.textContent = passkey.account || "No account name";
+        account.textContent = passkey.account || "アカウント名なし";
         label.appendChild(account);
 
         const dates = [];
         if (Object.hasOwn(passkey, "created")) {
-            dates.push(`Created ${dateFormatter.format(new Date(passkey.created))}`);
+            dates.push(`作成日: ${dateFormatter.format(new Date(passkey.created))}`);
         }
         if (Object.hasOwn(passkey, "lastUsed")) {
-            dates.push(`Last used ${dateFormatter.format(new Date(passkey.lastUsed))}`);
+            dates.push(`最終使用日: ${dateFormatter.format(new Date(passkey.lastUsed))}`);
         }
         if (dates.length > 0) {
             const usage = document.createElement("p");
@@ -174,11 +174,15 @@ function updatePasskeys(data) {
 
         const remove = document.createElement("button");
         remove.className = "secondary-button";
-        remove.textContent = "Remove";
-        const name = passkey.account ? `${passkey.account} on ${passkey.site}` : passkey.site;
-        remove.setAttribute("aria-label", `Remove the passkey for ${name}`);
+        remove.textContent = "削除";
+        const name = passkey.account ? `${passkey.account}（${passkey.site}）` : passkey.site;
+        remove.setAttribute("aria-label", `${name}のパスキーを削除`);
         remove.addEventListener("click", () => {
-            if (!window.confirm(`Remove the passkey for ${name}? You can then no longer sign in with it.`)) {
+            if (
+                !window.confirm(
+                    `${name}のパスキーを削除しますか？削除すると、このパスキーではサインインできなくなります。`
+                )
+            ) {
                 return;
             }
             ladybird.sendMessage("removePasskey", passkey.id);
@@ -205,6 +209,6 @@ document.addEventListener("WebUIMessage", event => {
     } else if (event.detail.name === "loadPasskeys") {
         updatePasskeys(event.detail.data);
     } else if (event.detail.name === "passkeyRemovalFailed") {
-        window.alert("Ladybird could not remove the passkey. It is still on this device.");
+        window.alert("パスキーを削除できませんでした。このデバイスに残っています。");
     }
 });

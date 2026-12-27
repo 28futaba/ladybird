@@ -209,11 +209,11 @@ void ExtensionWindow::update_in_use_label()
 {
     QStringList in_use;
     if (m_view->tab_indicator_visible(WebView::TabIndicator::UsingLocation))
-        in_use.append("Using your location");
+        in_use.append("位置情報を使用中");
     if (m_view->tab_indicator_visible(WebView::TabIndicator::UsingMicrophone))
-        in_use.append("Using your microphone");
+        in_use.append("マイクロフォンを使用中");
     if (m_view->tab_indicator_visible(WebView::TabIndicator::UsingCamera))
-        in_use.append("Using your camera");
+        in_use.append("カメラを使用中");
     m_in_use_label->setText(in_use.join(QStringLiteral(" \u00B7 ")));
     m_in_use_label->setVisible(!in_use.isEmpty());
 }

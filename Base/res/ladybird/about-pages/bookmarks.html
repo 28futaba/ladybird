@@ -1,7 +1,7 @@
 <!doctype html>
-<html>
+<html lang="ja">
     <head>
-        <title>Bookmarks</title>
+        <title>ブックマーク</title>
         <link rel="icon" type="image/svg+xml" href="resource://icons/16x16/page-bookmarks.svg" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/ladybird.css" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/about-pages/webui.css" />
@@ -343,11 +343,11 @@
         </style>
     </head>
     <body>
-        <nav class="folders" id="folders" aria-label="Bookmark folders"></nav>
+        <nav class="folders" id="folders" aria-label="ブックマークフォルダー"></nav>
 
         <main>
             <header>
-                <h1 id="folder-title">Bookmarks bar</h1>
+                <h1 id="folder-title">ブックマークバー</h1>
                 <label class="search-container">
                     <svg
                         class="search-icon"
@@ -364,13 +364,13 @@
                         type="text"
                         class="search-input"
                         id="search-input"
-                        placeholder="Search bookmarks"
-                        aria-label="Search bookmarks"
+                        placeholder="ブックマークを検索"
+                        aria-label="ブックマークを検索"
                     />
                 </label>
-                <button class="secondary-button" id="new-folder-button">New folder</button>
+                <button class="secondary-button" id="new-folder-button">新しいフォルダー</button>
                 <div class="header-menu">
-                    <button class="menu-toggle" id="menu-toggle" aria-label="Bookmark options">
+                    <button class="menu-toggle" id="menu-toggle" aria-label="ブックマークのオプション">
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <circle cx="12" cy="5" r="2" />
                             <circle cx="12" cy="12" r="2" />
@@ -378,23 +378,23 @@
                         </svg>
                     </button>
                     <div class="menu-dropdown hidden" id="menu-dropdown">
-                        <button class="menu-item" id="edit-multiple-button">Edit multiple items</button>
+                        <button class="menu-item" id="edit-multiple-button">複数の項目を編集</button>
                         <hr />
-                        <button class="menu-item" id="import-button">Import from HTML…</button>
-                        <button class="menu-item" id="export-button">Export to HTML…</button>
+                        <button class="menu-item" id="import-button">HTML からインポート…</button>
+                        <button class="menu-item" id="export-button">HTML にエクスポート…</button>
                     </div>
                 </div>
                 <input type="file" id="import-file" accept=".html,text/html" hidden />
             </header>
 
-            <div class="selection-bar hidden" id="selection-bar" role="group" aria-label="Selected items">
+            <div class="selection-bar hidden" id="selection-bar" role="group" aria-label="選択中の項目">
                 <label>
-                    <input type="checkbox" id="select-all" aria-label="Select all" />
+                    <input type="checkbox" id="select-all" aria-label="すべて選択" />
                     <span id="selection-count"></span>
                 </label>
-                <button class="secondary-button" id="move-button">Move to…</button>
-                <button class="secondary-button" id="delete-button">Delete</button>
-                <button class="secondary-button" id="done-button">Done</button>
+                <button class="secondary-button" id="move-button">移動先…</button>
+                <button class="secondary-button" id="delete-button">削除</button>
+                <button class="secondary-button" id="done-button">完了</button>
             </div>
 
             <div class="rows" id="rows" role="list"></div>
@@ -407,12 +407,12 @@
                     <h3 id="move-dialog-title" class="dialog-title"></h3>
                 </div>
                 <div class="dialog-body">
-                    <label for="move-folder">Folder</label>
+                    <label for="move-folder">フォルダー</label>
                     <select id="move-folder"></select>
                 </div>
                 <div class="dialog-footer">
-                    <button type="button" id="move-cancel-button" class="secondary-button">Cancel</button>
-                    <button id="move-confirm-button" class="primary-button">Move</button>
+                    <button type="button" id="move-cancel-button" class="secondary-button">キャンセル</button>
+                    <button id="move-confirm-button" class="primary-button">移動</button>
                 </div>
             </form>
         </dialog>
@@ -475,7 +475,7 @@
             }
 
             function bookmarkCount(count) {
-                return count === 1 ? "1 bookmark" : `${count} bookmarks`;
+                return `${count} 件のブックマーク`;
             }
 
             function displayUrl(url) {
@@ -539,8 +539,8 @@
                 }
 
                 const count = SELECTED_IDS.size;
-                selectionCount.textContent = `${count} selected`;
-                selectionStatus.textContent = count === 0 ? "" : `${count} selected`;
+                selectionCount.textContent = `${count} 件選択中`;
+                selectionStatus.textContent = count === 0 ? "" : `${count} 件選択中`;
                 selectAllCheckbox.checked = count > 0 && count === LISTED_ITEMS.length;
                 selectAllCheckbox.indeterminate = count > 0 && count < LISTED_ITEMS.length;
                 selectAllCheckbox.disabled = LISTED_ITEMS.length === 0;
@@ -568,7 +568,7 @@
             function setEditingMultiple(isEditing) {
                 IS_EDITING_MULTIPLE = isEditing;
                 clearSelection();
-                editMultipleButton.textContent = isEditing ? "Stop editing" : "Edit multiple items";
+                editMultipleButton.textContent = isEditing ? "編集を終了" : "複数の項目を編集";
                 selectionBar.classList.toggle("hidden", !isEditing);
                 rowsContainer.classList.toggle("with-check-boxes", isEditing);
                 render();
@@ -603,9 +603,9 @@
                 if (items.length === 0) return;
 
                 if (items.length > 1) {
-                    let question = `Delete ${items.length} items?`;
+                    let question = `${items.length} 件の項目を削除しますか？`;
                     if (items.some(item => item.type === "folder"))
-                        question += " Deleting a folder also deletes everything in it.";
+                        question += "フォルダーを削除すると、その中の項目もすべて削除されます。";
                     if (!window.confirm(question)) return;
                 }
                 ladybird.sendMessage("deleteItems", { ids: items.map(item => item.id) });
@@ -615,7 +615,7 @@
                 for (const item of items) {
                     // A folder cannot go into itself or any of the folders in it.
                     if (item.type !== "folder" || SELECTED_IDS.has(item.id)) continue;
-                    const folderPath = path + (item.title || "(no title)");
+                    const folderPath = path + (item.title || "(無題)");
                     const isCurrent = item.id === CURRENT_FOLDER_ID;
                     moveFolderSelect.add(new Option(folderPath, item.id, isCurrent, isCurrent));
                     addFolderOptions(item.children || [], `${folderPath} / `);
@@ -626,8 +626,8 @@
                 const count = SELECTED_IDS.size;
                 if (count === 0 || moveDialog.open) return;
 
-                moveDialogTitle.textContent = count === 1 ? "Move 1 item" : `Move ${count} items`;
-                moveFolderSelect.replaceChildren(new Option("Bookmarks bar", ""));
+                moveDialogTitle.textContent = `${count} 件の項目を移動`;
+                moveFolderSelect.replaceChildren(new Option("ブックマークバー", ""));
                 addFolderOptions(BOOKMARKS);
                 moveDialog.showModal();
             }
@@ -806,7 +806,7 @@
                 link.append(
                     createElement("span", {
                         className: "name",
-                        textContent: folder ? folder.title || "(no title)" : "Bookmarks bar",
+                        textContent: folder ? folder.title || "(無題)" : "ブックマークバー",
                     }),
                     createElement("span", { className: "count", textContent: String(children.length) })
                 );
@@ -832,7 +832,7 @@
 
                 if (IS_EDITING_MULTIPLE) {
                     const checkbox = createElement("input", { type: "checkbox" });
-                    checkbox.setAttribute("aria-label", item.title || item.url || "(no title)");
+                    checkbox.setAttribute("aria-label", item.title || item.url || "(無題)");
                     // This is for the keyboard, as the title's link covers the check box and takes its clicks.
                     checkbox.addEventListener("change", () => setSelected(item.id, checkbox.checked));
                     row.append(checkbox);
@@ -841,7 +841,7 @@
                 if (item.type === "folder") {
                     row.append(createElement("span", { className: "favicon", innerHTML: FOLDER_SVG }));
                     const title = createElement("a", { href: "#", className: "title", draggable: false });
-                    title.append(...highlightText(item.title || "(no title)", SEARCH_QUERY));
+                    title.append(...highlightText(item.title || "(無題)", SEARCH_QUERY));
                     title.addEventListener("click", event => {
                         event.preventDefault();
                         openFolder(item.id);
@@ -866,7 +866,7 @@
                 }
 
                 const moreButton = createElement("button", { className: "more-button", innerHTML: MORE_SVG });
-                moreButton.setAttribute("aria-label", `More actions for ${item.title || item.url || "folder"}`);
+                moreButton.setAttribute("aria-label", `${item.title || item.url || "フォルダー"} のその他の操作`);
                 moreButton.addEventListener("click", event =>
                     showContextMenu(event, itemsToActOn(item), parentId, moreButton)
                 );
@@ -898,13 +898,15 @@
                 LISTED_ITEMS = SEARCH_QUERY
                     ? matchingItems(BOOKMARKS, SEARCH_QUERY)
                     : itemsIn(CURRENT_FOLDER_ID).map(item => ({ item, parentId: CURRENT_FOLDER_ID }));
-                if (SEARCH_QUERY) folderTitle.textContent = "Search results";
-                else folderTitle.textContent = folder ? folder.title || "(no title)" : "Bookmarks bar";
+                if (SEARCH_QUERY) folderTitle.textContent = "検索結果";
+                else folderTitle.textContent = folder ? folder.title || "(無題)" : "ブックマークバー";
 
                 rowsContainer.replaceChildren();
                 LISTED_ITEMS.forEach(({ item, parentId }, index) => renderRow(item, parentId, index));
                 if (LISTED_ITEMS.length === 0) {
-                    const textContent = SEARCH_QUERY ? "No bookmarks match your search." : "No bookmarks here yet.";
+                    const textContent = SEARCH_QUERY
+                        ? "検索条件に一致するブックマークはありません。"
+                        : "ここにはまだブックマークがありません。";
                     rowsContainer.append(createElement("div", { className: "empty", textContent }));
                 }
 
@@ -1141,7 +1143,7 @@
 
                         html += `${pad}    <DT><A ${attrs}>${title}</A>\n`;
                     } else if (item.type === "folder") {
-                        const title = item.title ? escapeHtml(item.title) : "Untitled Folder";
+                        const title = item.title ? escapeHtml(item.title) : "無題のフォルダー";
                         const addDate = item.dateAdded ? Math.floor(item.dateAdded / 1000) : 0;
                         const lastModified = item.lastModified ? Math.floor(item.lastModified / 1000) : 0;
 

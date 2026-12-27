@@ -20,6 +20,9 @@ if (DEFINED LADYBIRD_VCPKG_TYPE)
         # name. From packages/, host tools like Qt's moc can't find the libraries they link.
         set(VCPKG_INSTALL_OPTIONS "${VCPKG_INSTALL_OPTIONS};--clean-packages-after-build" CACHE STRING "" FORCE)
     endif()
+    if (DEFINED ENV{LADYBIRD_VCPKG_CLEAN_BUILDTREES} AND NOT "$ENV{LADYBIRD_VCPKG_CLEAN_BUILDTREES}" STREQUAL "")
+        set(VCPKG_INSTALL_OPTIONS "${VCPKG_INSTALL_OPTIONS};--clean-buildtrees-after-build" CACHE STRING "" FORCE)
+    endif()
 
     # Each optional dependency is a feature of vcpkg.json that an option selects. The options are declared after
     # project(), so one that is not set yet has its default. Keep in sync with MANIFEST_FEATURE_OPTIONS in

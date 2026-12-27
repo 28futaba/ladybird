@@ -362,6 +362,15 @@ if (NOT APPLE)
     install_ladybird_resources("${CMAKE_INSTALL_DATADIR}/Lagom" ladybird_Runtime)
 endif()
 
+if (WIN32)
+    install(FILES
+        "${LADYBIRD_SOURCE_DIR}/LICENSE"
+        "${LADYBIRD_SOURCE_DIR}/README-UNOFFICIAL-JA.txt"
+        DESTINATION "."
+        COMPONENT ladybird_Runtime
+    )
+endif()
+
 if (ENABLE_INSTALL_FREEDESKTOP_FILES OR LINUX)
     set(FREEDESKTOP_RESOURCE_DIR "${LADYBIRD_SOURCE_DIR}/Meta/CMake/freedesktop")
     string(TIMESTAMP DATE "%Y-%m-%d" UTC)

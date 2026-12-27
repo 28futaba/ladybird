@@ -121,7 +121,7 @@ function showDnsServer(server, isAuto) {
 
 function showDnsFieldsOfType() {
     const isAuto = dnsType.value === "auto";
-    dnsServer.placeholder = isAuto ? "dns.example or tls://dns.example" : "";
+    dnsServer.placeholder = isAuto ? "dns.example または tls://dns.example" : "";
     dnsPort.placeholder = DNS_DEFAULT_PORTS[dnsType.value] || "";
     dnsPortRow.classList.toggle("hidden", isAuto);
     dnsPathRow.classList.toggle("hidden", dnsType.value !== "https");
@@ -161,8 +161,8 @@ function loadDnsSettings() {
 
     if (proxy) {
         dnsProxyNote.textContent = proxy.resolvesAllHostnames
-            ? `The proxy at ${proxy.server} resolves hostnames itself, so these settings do not apply to web requests and DNSSEC cannot be validated.`
-            : `The proxy at ${proxy.server} resolves hostnames itself, so these settings do not apply to requests sent through it and DNSSEC cannot be validated for them.`;
+            ? `${proxy.server}のプロキシ自体がホスト名を解決するため、これらの設定はウェブリクエストには適用されず、DNSSECも検証できません。`
+            : `${proxy.server}のプロキシ自体がホスト名を解決するため、プロキシ経由のリクエストにはこれらの設定が適用されず、DNSSECも検証できません。`;
         dnsProxyNote.classList.remove("hidden");
 
         if (proxy.resolvesAllHostnames) {
@@ -206,7 +206,7 @@ function savedDnsServer() {
 function detectDnsServer(server, port) {
     const detection = { id: nextDnsDetectionId++, server, port };
     pendingDnsDetection = detection;
-    showDnsServerStatus("Looking for the best way to reach this server…");
+    showDnsServerStatus("このサーバーへの最適な接続方法を確認しています…");
     ladybird.sendMessage("detectDNSServer", detection);
 
     setTimeout(() => {
@@ -223,7 +223,9 @@ function loadDetectedDnsServer({ asked, detected }) {
     pendingDnsDetection = null;
 
     if (!detected) {
-        showDnsServerStatus(`Could not reach a DNS server at ${dnsServer.value.trim()} over TLS, HTTPS or UDP.`);
+        showDnsServerStatus(
+            `${dnsServer.value.trim()}のDNSサーバーにTLS、HTTPS、UDPのいずれでも接続できませんでした。`
+        );
         return;
     }
 
@@ -257,7 +259,7 @@ function updateDnsSettings() {
         if (parsed) {
             detectDnsServer(parsed.server, parsed.port);
         } else {
-            showDnsServerStatus("Enter a hostname or address, or a tls://, https:// or udp:// URL.");
+            showDnsServerStatus("ホスト名、アドレス、または tls://、https://、udp:// のURLを入力してください。");
         }
         return;
     }

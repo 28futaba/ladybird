@@ -83,7 +83,7 @@ QMenuBar* Application::create_application_menu_bar(ForBrowserWindow for_browser_
 {
     auto* menu_bar = new QMenuBar();
 
-    auto* file_menu = menu_bar->addMenu("&File");
+    auto* file_menu = menu_bar->addMenu("ファイル(&F)");
     file_menu->addAction(m_new_tab_action);
     file_menu->addAction(m_new_window_action);
     file_menu->addAction(m_new_private_window_action);
@@ -101,7 +101,7 @@ QMenuBar* Application::create_application_menu_bar(ForBrowserWindow for_browser_
     file_menu->addSeparator();
     file_menu->addAction(m_quit_action);
 
-    auto* edit_menu = menu_bar->addMenu("&Edit");
+    auto* edit_menu = menu_bar->addMenu("編集(&E)");
     if (for_browser_window == ForBrowserWindow::Yes) {
         edit_menu->addAction(m_undo_action);
         edit_menu->addAction(m_redo_action);
@@ -121,7 +121,7 @@ QMenuBar* Application::create_application_menu_bar(ForBrowserWindow for_browser_
     }
     edit_menu->addAction(m_open_settings_action);
 
-    auto* view_menu = menu_bar->addMenu("&View");
+    auto* view_menu = menu_bar->addMenu("表示(&V)");
     if (for_browser_window == ForBrowserWindow::Yes) {
         view_menu->addAction(m_open_next_tab_action);
         view_menu->addAction(m_open_previous_tab_action);
@@ -144,14 +144,14 @@ QMenuBar* Application::create_application_menu_bar(ForBrowserWindow for_browser_
         view_menu->addAction(m_move_focus_action);
         view_menu->addSeparator();
 
-        auto* zoom_menu = view_menu->addMenu("&Zoom");
+        auto* zoom_menu = view_menu->addMenu("ズーム(&Z)");
         zoom_menu->addAction(m_zoom_in_action);
         zoom_menu->addAction(m_zoom_out_action);
         zoom_menu->addAction(m_reset_zoom_action);
 
         // The translation menu is the active tab's, so it's filled in as it opens.
         if (Application::the().has_translator()) {
-            auto* translation_menu = view_menu->addMenu("&Translation");
+            auto* translation_menu = view_menu->addMenu("翻訳(&T)");
 
             QObject::connect(translation_menu, &QMenu::aboutToShow, translation_menu, [this, translation_menu]() {
                 if (auto* tab = active_tab())
@@ -162,9 +162,9 @@ QMenuBar* Application::create_application_menu_bar(ForBrowserWindow for_browser_
         }
         view_menu->addSeparator();
     }
-    view_menu->addMenu("Color Scheme")->addActions(m_color_scheme_actions->actions());
-    view_menu->addMenu("Contrast")->addActions(m_contrast_actions->actions());
-    view_menu->addMenu("Motion")->addActions(m_motion_actions->actions());
+    view_menu->addMenu("配色")->addActions(m_color_scheme_actions->actions());
+    view_menu->addMenu("コントラスト")->addActions(m_contrast_actions->actions());
+    view_menu->addMenu("モーション")->addActions(m_motion_actions->actions());
     view_menu->addSeparator();
 
     if constexpr (show_menu_bar_option_available())
@@ -178,7 +178,7 @@ QMenuBar* Application::create_application_menu_bar(ForBrowserWindow for_browser_
     } else {
         // The Task Manager needs no browser window, so it can be opened while none is focused, such as right after
         // it was closed.
-        auto* inspect_menu = menu_bar->addMenu("&Inspect");
+        auto* inspect_menu = menu_bar->addMenu("検証(&I)");
         inspect_menu->addAction(m_open_task_manager_action);
     }
     menu_bar->addMenu(help_menu());
@@ -380,25 +380,25 @@ QSet<QKeySequence> Application::shortcuts_for_window(QWidget const& window) cons
 void Application::create_application_actions(PageOptions const& options)
 {
     m_bookmarks_menu = &m_bookmarks->create_menu(*m_application_menu_owner);
-    m_history_menu = ChromeStyle::create_width_limited_menu("Hi&story", *m_application_menu_owner);
-    m_inspect_menu = new QMenu("&Inspect", m_application_menu_owner);
-    m_debug_menu = new QMenu("Debu&g", m_application_menu_owner);
-    m_help_menu = new QMenu("&Help", m_application_menu_owner);
+    m_history_menu = ChromeStyle::create_width_limited_menu("履歴(&H)", *m_application_menu_owner);
+    m_inspect_menu = new QMenu("検証(&I)", m_application_menu_owner);
+    m_debug_menu = new QMenu("デバッグ(&D)", m_application_menu_owner);
+    m_help_menu = new QMenu("ヘルプ(&H)", m_application_menu_owner);
 
     auto make_action = [&](StringView text, Function<void()> callback = {}) {
         return create_action(*m_application_menu_owner, text, move(callback));
     };
 
-    m_new_tab_action = make_action("New &Tab"sv, [this]() { open_new_tab(); });
+    m_new_tab_action = make_action("新しいタブ(&T)"sv, [this]() { open_new_tab(); });
 
-    m_new_window_action = make_action("New &Window"sv, [this]() { open_new_window(WebView::IsPrivate::No); });
+    m_new_window_action = make_action("新しいウィンドウ(&W)"sv, [this]() { open_new_window(WebView::IsPrivate::No); });
 
-    m_new_private_window_action = make_action("New Pri&vate Window"sv, [this]() { open_new_window(WebView::IsPrivate::Yes); });
+    m_new_private_window_action = make_action("新しいプライベートウィンドウ(&V)"sv, [this]() { open_new_window(WebView::IsPrivate::Yes); });
 
-    m_reopen_recently_closed_tab_action = make_action("&Reopen Closed Tab"sv, [this]() { reopen_recently_closed_tab(active_window_if_any()); });
+    m_reopen_recently_closed_tab_action = make_action("閉じたタブを開き直す(&R)"sv, [this]() { reopen_recently_closed_tab(active_window_if_any()); });
     update_reopen_recently_closed_actions();
 
-    m_close_current_tab_action = make_action("&Close Current Tab"sv, [this]() {
+    m_close_current_tab_action = make_action("現在のタブを閉じる(&C)"sv, [this]() {
         if (auto* window = active_extension_window()) {
             window->close();
             return;
@@ -419,80 +419,80 @@ void Application::create_application_actions(PageOptions const& options)
         tab->request_close();
     });
 
-    m_close_current_window_action = make_action("Close Current Win&dow"sv, [this]() {
+    m_close_current_window_action = make_action("現在のウィンドウを閉じる(&D)"sv, [this]() {
         if (auto* window = active_extension_window())
             window->close();
         else if (auto* window = active_window_if_any())
             window->close();
     });
 
-    m_open_next_tab_action = make_action("Open &Next Tab"sv, [this]() {
+    m_open_next_tab_action = make_action("次のタブを開く(&N)"sv, [this]() {
         if (auto* window = active_window_if_any())
             window->open_next_tab();
     });
 
-    m_open_previous_tab_action = make_action("Open &Previous Tab"sv, [this]() {
+    m_open_previous_tab_action = make_action("前のタブを開く(&P)"sv, [this]() {
         if (auto* window = active_window_if_any())
             window->open_previous_tab();
     });
 
-    m_search_tabs_action = make_action("&Search Tabs…"sv, [this]() {
+    m_search_tabs_action = make_action("タブを検索(&S)…"sv, [this]() {
         if (auto* window = active_window_if_any())
             window->show_all_tabs();
     });
 
-    m_open_file_action = make_action("&Open File…"sv, [this]() { open_file(); });
+    m_open_file_action = make_action("ファイルを開く(&O)…"sv, [this]() { open_file(); });
 
-    m_open_settings_action = make_action("Settings"sv, [this]() { activate_or_open_tab_with_url(URL::about_settings()); });
+    m_open_settings_action = make_action("設定"sv, [this]() { activate_or_open_tab_with_url(URL::about_settings()); });
 
-    m_open_downloads_action = make_action("Downloads"sv, [this]() { activate_or_open_tab_with_url(URL::about_downloads()); });
+    m_open_downloads_action = make_action("ダウンロード"sv, [this]() { activate_or_open_tab_with_url(URL::about_downloads()); });
 
-    m_open_extensions_action = make_action("Extensions"sv, [this]() { activate_or_open_tab_with_url(URL::about_extensions()); });
+    m_open_extensions_action = make_action("拡張機能"sv, [this]() { activate_or_open_tab_with_url(URL::about_extensions()); });
 
-    m_navigate_back_action = make_action("Back"sv, on_active_view([](auto& view) { view.traverse_the_history_by_delta(-1); }));
+    m_navigate_back_action = make_action("戻る"sv, on_active_view([](auto& view) { view.traverse_the_history_by_delta(-1); }));
 
-    m_navigate_forward_action = make_action("Forward"sv, on_active_view([](auto& view) { view.traverse_the_history_by_delta(+1); }));
+    m_navigate_forward_action = make_action("進む"sv, on_active_view([](auto& view) { view.traverse_the_history_by_delta(+1); }));
 
-    m_navigate_home_action = make_action("Home"sv, on_active_view([](auto& view) {
+    m_navigate_home_action = make_action("ホーム"sv, on_active_view([](auto& view) {
         view.load_from_user_input(Application::settings().new_tab_page_url());
         view.setFocus();
     }));
 
-    m_reload_action = make_action("Reload"sv, on_active_view([](auto& view) {
+    m_reload_action = make_action("再読み込み"sv, on_active_view([](auto& view) {
         view.reload(WebView::BypassCache::No);
         view.setFocus();
     }));
 
-    m_reload_bypassing_cache_action = make_action("Reload Without Cache"sv, on_active_view([](auto& view) {
+    m_reload_bypassing_cache_action = make_action("キャッシュを無視して再読み込み"sv, on_active_view([](auto& view) {
         view.reload(WebView::BypassCache::Yes);
         view.setFocus();
     }));
 
     // Esc only labels the item. The page view stops a load on Esc itself, after the node picker has had its chance at
     // the key, so it isn't a window-wide shortcut that would take Esc from every widget.
-    m_stop_action = make_action("&Stop"sv, [this]() {
+    m_stop_action = make_action("停止(&S)"sv, [this]() {
         if (auto* tab = active_tab(); tab && tab->view().is_loading())
             tab->view().stop_loading();
     });
     m_stop_action->setShortcutContext(Qt::WidgetShortcut);
 
-    m_focus_location_action = make_action("Open &Location…"sv, [this]() {
+    m_focus_location_action = make_action("場所を開く(&L)…"sv, [this]() {
         if (auto* tab = active_tab())
             tab->focus_location_editor();
     });
 
-    m_move_focus_action = make_action("Move &Focus Between Toolbar and Page"sv, [this]() {
+    m_move_focus_action = make_action("ツールバーとページ間でフォーカスを移動(&F)"sv, [this]() {
         if (auto* window = active_window_if_any())
             window->move_focus_between_chrome_and_page();
     });
 
-    m_toggle_sidebar_action = make_action("Show Sidebar"sv, [this]() {
+    m_toggle_sidebar_action = make_action("サイドバーを表示"sv, [this]() {
         if (auto* window = active_window_if_any())
             window->toggle_sidebar();
     });
     update_vertical_tabs_action();
 
-    m_toggle_menu_bar_action = make_action("Show Menu Bar"sv, []() {
+    m_toggle_menu_bar_action = make_action("メニューバーを表示"sv, []() {
         auto appearance = settings().appearance();
         appearance.show_menu_bar = !appearance.show_menu_bar;
         settings().set_appearance(appearance);
@@ -500,41 +500,41 @@ void Application::create_application_actions(PageOptions const& options)
     m_toggle_menu_bar_action->setCheckable(true);
     m_toggle_menu_bar_action->setChecked(settings().appearance().show_menu_bar);
 
-    m_find_in_page_action = make_action("&Find in Page…"sv);
+    m_find_in_page_action = make_action("ページ内を検索(&F)…"sv);
     QObject::connect(m_find_in_page_action, &QAction::triggered, m_application_menu_owner.ptr(), [this]() {
         if (auto* window = active_window_if_any())
             window->show_find_in_page();
     });
 
-    m_find_next_action = make_action("Find &Next"sv);
+    m_find_next_action = make_action("次を検索(&N)"sv);
     QObject::connect(m_find_next_action, &QAction::triggered, m_application_menu_owner.ptr(), [this]() {
         if (auto* tab = active_tab())
             tab->find_next();
     });
 
-    m_find_previous_action = make_action("Find Pre&vious"sv);
+    m_find_previous_action = make_action("前を検索(&V)"sv);
     QObject::connect(m_find_previous_action, &QAction::triggered, m_application_menu_owner.ptr(), [this]() {
         if (auto* tab = active_tab())
             tab->find_previous();
     });
 
-    m_zoom_in_action = make_action("Zoom In"sv, on_active_view([](auto& view) { view.zoom_in(); }));
+    m_zoom_in_action = make_action("拡大"sv, on_active_view([](auto& view) { view.zoom_in(); }));
 
-    m_zoom_out_action = make_action("Zoom Out"sv, on_active_view([](auto& view) { view.zoom_out(); }));
+    m_zoom_out_action = make_action("縮小"sv, on_active_view([](auto& view) { view.zoom_out(); }));
 
-    m_reset_zoom_action = make_action("Reset Zoom"sv, on_active_view([](auto& view) { view.reset_zoom(); }));
+    m_reset_zoom_action = make_action("ズームをリセット"sv, on_active_view([](auto& view) { view.reset_zoom(); }));
 
-    m_undo_action = make_action("Undo"sv,
+    m_undo_action = make_action("元に戻す"sv,
         on_focused_text_field_or_active_view(
             [](auto& text_field) { text_field.undo(); },
             [](auto& view) { HubConnection::the().async_view_undo(view.view_id()); }));
 
-    m_redo_action = make_action("Redo"sv,
+    m_redo_action = make_action("やり直し"sv,
         on_focused_text_field_or_active_view(
             [](auto& text_field) { text_field.redo(); },
             [](auto& view) { HubConnection::the().async_view_redo(view.view_id()); }));
 
-    m_copy_selection_action = make_action("Copy"sv,
+    m_copy_selection_action = make_action("コピー"sv,
         on_focused_text_field_or_active_view(
             [](auto& text_field) {
                 if (auto* location_edit = qobject_cast<LocationEdit*>(&text_field)) {
@@ -545,7 +545,7 @@ void Application::create_application_actions(PageOptions const& options)
             },
             [](auto& view) { view.copy_selection(); }));
 
-    m_cut_selection_action = make_action("Cut"sv,
+    m_cut_selection_action = make_action("切り取り"sv,
         on_focused_text_field_or_active_view(
             [](auto& text_field) {
                 if (auto* location_edit = qobject_cast<LocationEdit*>(&text_field)) {
@@ -562,12 +562,12 @@ void Application::create_application_actions(PageOptions const& options)
             text_field.paste();
     };
 
-    m_paste_action = make_action("Paste"sv,
+    m_paste_action = make_action("貼り付け"sv,
         on_focused_text_field_or_active_view(
             paste_text_field,
             [](auto& view) { view.paste(Web::Clipboard::PasteMode::AllMimeTypes); }));
 
-    m_paste_and_match_style_action = make_action("Paste and Match Style"sv,
+    m_paste_and_match_style_action = make_action("書式なしで貼り付け"sv,
         on_focused_text_field_or_active_view(
             [paste_text_field](auto& text_field) {
                 // QPlainTextEdit::paste() formats Markdown from the clipboard, so insert its plain text directly instead.
@@ -580,21 +580,21 @@ void Application::create_application_actions(PageOptions const& options)
             },
             [](auto& view) { view.paste(Web::Clipboard::PasteMode::PlainTextOnly); }));
 
-    m_select_all_action = make_action("Select All"sv,
+    m_select_all_action = make_action("すべて選択"sv,
         on_focused_text_field_or_active_view(
             [](auto& text_field) { text_field.selectAll(); },
             [](auto& view) { view.select_all(); }));
 
-    m_view_source_action = add_menu_action(*m_inspect_menu, "View Page Source"sv, on_active_view([](auto& view) { view.view_source(); }));
+    m_view_source_action = add_menu_action(*m_inspect_menu, "ページのソースを表示"sv, on_active_view([](auto& view) { view.view_source(); }));
 
-    m_toggle_devtools_action = add_menu_action(*m_inspect_menu, "Enable DevTools"sv, []() {
+    m_toggle_devtools_action = add_menu_action(*m_inspect_menu, "開発者ツールを有効にする"sv, []() {
         HubConnection::the().async_toggle_devtools_enabled();
     });
     update_devtools_action(options.devtools_enabled);
 
-    m_open_task_manager_action = add_menu_action(*m_inspect_menu, "Open Task Manager"sv, [this]() { show_process_manager(); });
+    m_open_task_manager_action = add_menu_action(*m_inspect_menu, "タスクマネージャーを開く"sv, [this]() { show_process_manager(); });
 
-    m_quit_action = make_action("&Quit"sv, [this]() { quit(); });
+    m_quit_action = make_action("終了(&Q)"sv, [this]() { quit(); });
 
     create_history_actions();
     for_each_application_shortcut([](QAction* action, QList<QKeySequence> const& shortcuts) {
@@ -624,9 +624,9 @@ void Application::create_view_actions()
     };
 
     m_color_scheme_actions = new QActionGroup(m_application_menu_owner);
-    add_preference_action(*m_color_scheme_actions, "Auto"sv, set_website_color_scheme(WebView::ThemePreference::System));
-    add_preference_action(*m_color_scheme_actions, "Dark"sv, set_website_color_scheme(WebView::ThemePreference::Dark));
-    add_preference_action(*m_color_scheme_actions, "Light"sv, set_website_color_scheme(WebView::ThemePreference::Light));
+    add_preference_action(*m_color_scheme_actions, "自動"sv, set_website_color_scheme(WebView::ThemePreference::System));
+    add_preference_action(*m_color_scheme_actions, "ダーク"sv, set_website_color_scheme(WebView::ThemePreference::Dark));
+    add_preference_action(*m_color_scheme_actions, "ライト"sv, set_website_color_scheme(WebView::ThemePreference::Light));
     update_website_color_scheme_actions();
 
     auto set_contrast = [](Web::CSS::PreferredContrast contrast) {
@@ -634,10 +634,10 @@ void Application::create_view_actions()
     };
 
     m_contrast_actions = new QActionGroup(m_application_menu_owner);
-    add_preference_action(*m_contrast_actions, "Auto"sv, set_contrast(Web::CSS::PreferredContrast::Auto));
-    add_preference_action(*m_contrast_actions, "Less"sv, set_contrast(Web::CSS::PreferredContrast::Less));
-    add_preference_action(*m_contrast_actions, "More"sv, set_contrast(Web::CSS::PreferredContrast::More));
-    add_preference_action(*m_contrast_actions, "No Preference"sv, set_contrast(Web::CSS::PreferredContrast::NoPreference));
+    add_preference_action(*m_contrast_actions, "自動"sv, set_contrast(Web::CSS::PreferredContrast::Auto));
+    add_preference_action(*m_contrast_actions, "低め"sv, set_contrast(Web::CSS::PreferredContrast::Less));
+    add_preference_action(*m_contrast_actions, "高め"sv, set_contrast(Web::CSS::PreferredContrast::More));
+    add_preference_action(*m_contrast_actions, "指定なし"sv, set_contrast(Web::CSS::PreferredContrast::NoPreference));
     m_contrast_actions->actions().first()->setChecked(true);
 
     auto set_motion = [](Web::CSS::PreferredMotion motion) {
@@ -645,17 +645,17 @@ void Application::create_view_actions()
     };
 
     m_motion_actions = new QActionGroup(m_application_menu_owner);
-    add_preference_action(*m_motion_actions, "Auto"sv, set_motion(Web::CSS::PreferredMotion::Auto));
-    add_preference_action(*m_motion_actions, "Reduce"sv, set_motion(Web::CSS::PreferredMotion::Reduce));
-    add_preference_action(*m_motion_actions, "No Preference"sv, set_motion(Web::CSS::PreferredMotion::NoPreference));
+    add_preference_action(*m_motion_actions, "自動"sv, set_motion(Web::CSS::PreferredMotion::Auto));
+    add_preference_action(*m_motion_actions, "減らす"sv, set_motion(Web::CSS::PreferredMotion::Reduce));
+    add_preference_action(*m_motion_actions, "指定なし"sv, set_motion(Web::CSS::PreferredMotion::NoPreference));
     m_motion_actions->actions().first()->setChecked(true);
 }
 
 void Application::create_history_actions()
 {
-    m_history_action = add_menu_action(*m_history_menu, "View History"sv, [this]() { activate_or_open_tab_with_url(URL::about_history()); });
+    m_history_action = add_menu_action(*m_history_menu, "履歴を表示"sv, [this]() { activate_or_open_tab_with_url(URL::about_history()); });
 
-    m_clear_data_action = add_menu_action(*m_history_menu, "Clear Browsing Data…"sv, [this]() {
+    m_clear_data_action = add_menu_action(*m_history_menu, "閲覧データを削除…"sv, [this]() {
         auto url = URL::about_settings();
         url.set_fragment("clearBrowsingData"sv);
         activate_or_open_tab_with_url(url);
@@ -680,20 +680,20 @@ void Application::create_debug_actions(PageOptions const& options)
         });
     };
 
-    auto* dump_menu = m_debug_menu->addMenu("Dump");
-    add_menu_action(*dump_menu, "Session History Tree"sv, debug_request("dump-session-history"sv));
-    add_menu_action(*dump_menu, "DOM Tree"sv, debug_request("dump-dom-tree"sv));
-    add_menu_action(*dump_menu, "Layout Tree"sv, debug_request("dump-layout-tree"sv));
-    add_menu_action(*dump_menu, "Stacking Context Tree"sv, debug_request("dump-stacking-context-tree"sv));
-    add_menu_action(*dump_menu, "Site Isolation Process Tree"sv, debug_request("dump-site-isolation-process-tree"sv));
-    add_menu_action(*dump_menu, "Display List"sv, debug_request("dump-display-list"sv));
-    add_menu_action(*dump_menu, "Style Sheets"sv, debug_request("dump-style-sheets"sv));
-    add_menu_action(*dump_menu, "All Resolved Styles"sv, debug_request("dump-all-resolved-styles"sv));
-    add_menu_action(*dump_menu, "CSS Errors"sv, debug_request("dump-all-css-errors"sv));
-    add_menu_action(*dump_menu, "Cookies"sv, []() { HubConnection::the().async_dump_cookies(); });
-    add_menu_action(*dump_menu, "Local Storage"sv, debug_request("dump-local-storage"sv));
-    add_menu_action(*dump_menu, "Session Storage"sv, debug_request("dump-session-storage"sv));
-    add_menu_action(*dump_menu, "GC Graph"sv, on_active_view([](auto& view) {
+    auto* dump_menu = m_debug_menu->addMenu("ダンプ");
+    add_menu_action(*dump_menu, "セッション履歴ツリー"sv, debug_request("dump-session-history"sv));
+    add_menu_action(*dump_menu, "DOM ツリー"sv, debug_request("dump-dom-tree"sv));
+    add_menu_action(*dump_menu, "レイアウトツリー"sv, debug_request("dump-layout-tree"sv));
+    add_menu_action(*dump_menu, "重ね合わせコンテキストツリー"sv, debug_request("dump-stacking-context-tree"sv));
+    add_menu_action(*dump_menu, "サイト分離プロセスツリー"sv, debug_request("dump-site-isolation-process-tree"sv));
+    add_menu_action(*dump_menu, "ディスプレイリスト"sv, debug_request("dump-display-list"sv));
+    add_menu_action(*dump_menu, "スタイルシート"sv, debug_request("dump-style-sheets"sv));
+    add_menu_action(*dump_menu, "解決済みスタイル一覧"sv, debug_request("dump-all-resolved-styles"sv));
+    add_menu_action(*dump_menu, "CSS エラー"sv, debug_request("dump-all-css-errors"sv));
+    add_menu_action(*dump_menu, "Cookie"sv, []() { HubConnection::the().async_dump_cookies(); });
+    add_menu_action(*dump_menu, "ローカルストレージ"sv, debug_request("dump-local-storage"sv));
+    add_menu_action(*dump_menu, "セッションストレージ"sv, debug_request("dump-session-storage"sv));
+    add_menu_action(*dump_menu, "GC グラフ"sv, on_active_view([](auto& view) {
         HubConnection::the().async_view_dump_gc_graph(view.view_id());
     }));
     m_debug_menu->addSeparator();
@@ -704,15 +704,15 @@ void Application::create_debug_actions(PageOptions const& options)
         return action;
     };
 
-    add_switch("Show Line Box Borders"sv, false, [](bool shows) {
+    add_switch("ラインボックスの枠線を表示"sv, false, [](bool shows) {
         HubConnection::the().async_set_shows_line_box_borders(shows);
     });
-    add_switch("Show Caret Hit Test Debug Overlay"sv, false, [](bool shows) {
+    add_switch("キャレットのヒットテストデバッグオーバーレイを表示"sv, false, [](bool shows) {
         HubConnection::the().async_set_shows_caret_hit_test_debug_overlay(shows);
     });
 
     auto shows_compositor_layers = Core::Environment::has("LADYBIRD_SHOW_COMPOSITOR_LAYERS"sv);
-    m_show_compositor_layers_action = add_switch("Show Compositor Layers and Tiles"sv, shows_compositor_layers, [this](bool shows) {
+    m_show_compositor_layers_action = add_switch("コンポジターレイヤーとタイルを表示"sv, shows_compositor_layers, [this](bool shows) {
         set_shows_compositor_layers(shows);
     });
     if (shows_compositor_layers) {
@@ -720,18 +720,18 @@ void Application::create_debug_actions(PageOptions const& options)
         QTimer::singleShot(0, [this]() { set_shows_compositor_layers(true); });
     }
 
-    m_show_tab_performance_monitor_action = add_switch("Show Tab Performance Monitor"sv, settings.config_variable_as_bool(WebView::ConfigVariableID::ShowTabPerformanceMonitor), [](bool checked) {
+    m_show_tab_performance_monitor_action = add_switch("タブパフォーマンスモニターを表示"sv, settings.config_variable_as_bool(WebView::ConfigVariableID::ShowTabPerformanceMonitor), [](bool checked) {
         Application::settings().set_config_variable(WebView::ConfigVariableID::ShowTabPerformanceMonitor, checked);
     });
     m_debug_menu->addSeparator();
 
-    add_menu_action(*m_debug_menu, "Report Leaked Documents"sv, debug_request("report-leaked-documents"sv));
-    add_menu_action(*m_debug_menu, "Collect Garbage"sv, debug_request("collect-garbage"sv));
-    add_menu_action(*m_debug_menu, "Crash Current Page"sv, debug_request("crash-current-page"sv));
-    add_menu_action(*m_debug_menu, "Crash Compositor Process"sv, []() { HubConnection::the().async_crash_compositor_process(); });
+    add_menu_action(*m_debug_menu, "リークしたドキュメントを報告"sv, debug_request("report-leaked-documents"sv));
+    add_menu_action(*m_debug_menu, "ガベージコレクションを実行"sv, debug_request("collect-garbage"sv));
+    add_menu_action(*m_debug_menu, "現在のページをクラッシュさせる"sv, debug_request("crash-current-page"sv));
+    add_menu_action(*m_debug_menu, "コンポジタープロセスをクラッシュさせる"sv, []() { HubConnection::the().async_crash_compositor_process(); });
     m_debug_menu->addSeparator();
 
-    auto* spoof_user_agent_menu = m_debug_menu->addMenu("Spoof User Agent");
+    auto* spoof_user_agent_menu = m_debug_menu->addMenu("ユーザーエージェントを偽装");
     auto* user_agent_group = new QActionGroup(spoof_user_agent_menu);
 
     auto add_user_agent = [&](StringView name, StringView user_agent) {
@@ -745,11 +745,11 @@ void Application::create_debug_actions(PageOptions const& options)
             action->setChecked(true);
     };
 
-    add_user_agent("Disabled"sv, Web::default_user_agent);
+    add_user_agent("無効"sv, Web::default_user_agent);
     for (auto const& user_agent : WebView::user_agents)
         add_user_agent(user_agent.key, user_agent.value);
 
-    auto* navigator_compatibility_mode_menu = m_debug_menu->addMenu("Navigator Compatibility Mode");
+    auto* navigator_compatibility_mode_menu = m_debug_menu->addMenu("Navigator 互換モード");
     auto* navigator_group = new QActionGroup(navigator_compatibility_mode_menu);
 
     auto add_navigator_compatibility_mode = [&](StringView name, Web::NavigatorCompatibilityMode mode) {
@@ -768,27 +768,27 @@ void Application::create_debug_actions(PageOptions const& options)
     add_navigator_compatibility_mode("WebKit"sv, Web::NavigatorCompatibilityMode::WebKit);
     m_debug_menu->addSeparator();
 
-    add_switch("Enable Scripting"sv, options.scripting_enabled, [](bool enabled) {
+    add_switch("スクリプトを有効にする"sv, options.scripting_enabled, [](bool enabled) {
         HubConnection::the().async_set_scripting_enabled(enabled);
     });
-    add_switch("Block Pop-ups"sv, options.blocks_pop_ups, [](bool blocks) {
+    add_switch("ポップアップをブロック"sv, options.blocks_pop_ups, [](bool blocks) {
         HubConnection::the().async_set_blocks_pop_ups(blocks);
     });
 
     m_debug_menu->addSeparator();
 #if defined(LADYBIRD_HAS_UPDATE_CHECK)
-    add_menu_action(*m_debug_menu, "Simulate Available Update"sv, []() {
+    add_menu_action(*m_debug_menu, "利用可能なアップデートをシミュレート"sv, []() {
         HubConnection::the().async_check_for_updates(WebView::UpdateCheckTrigger::Debug);
     });
 #endif
-    add_menu_action(*m_debug_menu, "Simulate Restart After Update"sv, [this]() {
+    add_menu_action(*m_debug_menu, "アップデート後の再起動をシミュレート"sv, [this]() {
         offer_restart_after_update(WebView::UpdateCheckTrigger::Debug);
     });
 }
 
 void Application::create_help_actions()
 {
-    auto* send_feedback_menu = m_help_menu->addMenu("Send Feedback");
+    auto* send_feedback_menu = m_help_menu->addMenu("フィードバックを送信");
 
     // A page of the Send Feedback menu opens next to the current tab, or in a new window while there is none.
     auto open_feedback_page = [this](URL::URL const& url) {
@@ -800,10 +800,10 @@ void Application::create_help_actions()
         }
     };
 
-    m_report_website_issue_action = add_menu_action(*send_feedback_menu, "Report Website Issue…"sv, on_active_view([](auto& view) {
+    m_report_website_issue_action = add_menu_action(*send_feedback_menu, "ウェブサイトの問題を報告…"sv, on_active_view([](auto& view) {
         view.report_website_issue();
     }));
-    add_menu_action(*send_feedback_menu, "Report a Bug…"sv, [this, open_feedback_page]() {
+    add_menu_action(*send_feedback_menu, "バグを報告…"sv, [this, open_feedback_page]() {
         open_feedback_page(new_bug_report_url());
     });
     m_review_crash_reports_action = add_menu_action(*send_feedback_menu, {}, [open_feedback_page]() {
@@ -812,12 +812,12 @@ void Application::create_help_actions()
     update_review_crash_reports_action();
     m_help_menu->addSeparator();
 
-    add_menu_action(*m_help_menu, "About " BROWSER_NAME ""sv, [this]() {
+    add_menu_action(*m_help_menu, BROWSER_NAME " について"sv, [this]() {
         activate_or_open_tab_with_url(URL::about_version());
     });
 
 #if defined(LADYBIRD_HAS_UPDATE_CHECK)
-    auto* check_for_updates_action = add_menu_action(*m_help_menu, "Check for Updates…"sv, []() {
+    auto* check_for_updates_action = add_menu_action(*m_help_menu, "アップデートを確認…"sv, []() {
         HubConnection::the().async_check_for_updates(WebView::UpdateCheckTrigger::UserInitiated);
     });
 
@@ -843,7 +843,7 @@ void Application::update_review_crash_reports_action()
 
     // Like the feedback panel, the menu offers the crash reports only while some are waiting.
     auto count = WebView::CrashReportOutbox::the().waiting_report_count();
-    m_review_crash_reports_action->setText(qformatted("Crash Reports ({} to Review)", count));
+    m_review_crash_reports_action->setText(qformatted("クラッシュレポート (未確認 {} 件)", count));
     m_review_crash_reports_action->setVisible(count > 0);
 }
 
@@ -868,7 +868,7 @@ void Application::update_actions_for_active_view() const
 
 void Application::update_devtools_action(bool enabled)
 {
-    m_toggle_devtools_action->setText(enabled ? "Disable DevTools" : "Enable DevTools");
+    m_toggle_devtools_action->setText(enabled ? "開発者ツールを無効にする" : "開発者ツールを有効にする");
 }
 
 void Application::update_website_color_scheme_actions()
@@ -886,7 +886,7 @@ void Application::update_vertical_tabs_action() const
     m_toggle_sidebar_action->setVisible(tab_settings.vertical_tabs_enabled);
 
     auto expanded = window ? window->is_sidebar_expanded() : tab_settings.vertical_tabs_expanded;
-    m_toggle_sidebar_action->setText(expanded ? "Hide Sidebar" : "Show Sidebar");
+    m_toggle_sidebar_action->setText(expanded ? "サイドバーを隠す" : "サイドバーを表示");
     m_toggle_sidebar_action->setToolTip(m_toggle_sidebar_action->text());
 }
 

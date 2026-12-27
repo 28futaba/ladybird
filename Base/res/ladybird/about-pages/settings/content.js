@@ -9,12 +9,12 @@ const hostSettingsResetAll = document.querySelector("#host-settings-reset-all");
 
 const HOST_SETTINGS = {
     "force-dark": {
-        title: "Force dark mode overrides",
+        title: "強制ダークモードのサイト別設定",
         key: "forceDarkPerHost",
-        format: enabled => (enabled ? "On" : "Off"),
+        format: enabled => (enabled ? "オン" : "オフ"),
     },
     zoom: {
-        title: "Page zoom overrides",
+        title: "ページ拡大率のサイト別設定",
         key: "zoomPerHost",
         format: factor => `${Math.round(factor * 100)}%`,
     },
@@ -32,7 +32,7 @@ function renderHostSettings() {
     if (overrides.length === 0) {
         const placeholder = document.createElement("div");
         placeholder.className = "dialog-list-item-placeholder";
-        placeholder.textContent = "No site overrides";
+        placeholder.textContent = "サイト別の設定はありません";
         hostSettingsList.appendChild(placeholder);
     }
 
@@ -51,8 +51,8 @@ function renderHostSettings() {
 
         const reset = document.createElement("button");
         reset.className = "secondary-button";
-        reset.textContent = "Use default";
-        reset.setAttribute("aria-label", `Use default for ${host}`);
+        reset.textContent = "デフォルトを使用";
+        reset.setAttribute("aria-label", `${host}にデフォルト設定を使用`);
         reset.addEventListener("click", () => {
             ladybird.sendMessage("resetHostSetting", { setting: CURRENT_HOST_SETTING, host });
         });

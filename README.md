@@ -1,3 +1,7 @@
+> [!WARNING]
+> **非公式日本語化ビルド（作成: 28futaba） / Unofficial Japanese Build by 28futaba**
+> このブランチ（`unofficial-ja-windows`）およびビルド成果物は `28futaba` による非公式の日本語化ビルドであり、**Ladybird Browser Initiative の公式リリースではありません**（スポンサー・推奨・公式サポートは受けていません）。詳細は [README-UNOFFICIAL-JA.txt](README-UNOFFICIAL-JA.txt) および [Ladybird Trademark Policy](https://ladybird.org/trademark/) をご覧ください。
+
 # Ladybird
 
 [Ladybird](https://ladybird.org) is a truly independent web browser, using a novel engine based on web standards.

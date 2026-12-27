@@ -3,11 +3,11 @@
 Copyright (c) 2026-present, the Ladybird developers.
 SPDX-License-Identifier: BSD-2-Clause
 -->
-<html lang="en">
+<html lang="ja">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Welcome</title>
+        <title>ようこそ</title>
         <link rel="icon" type="image/svg+xml" href="resource://icons/16x16/ladybird.svg" />
         <link rel="stylesheet" href="resource://ladybird/ladybird.css" />
         <link rel="stylesheet" href="resource://ladybird/about-pages/webui.css" />
@@ -30,14 +30,14 @@ SPDX-License-Identifier: BSD-2-Clause
                         alt=""
                     />
                 </picture>
-                <h1>Welcome to Ladybird</h1>
-                <p class="muted">You can change any of this later in Settings.</p>
+                <h1>Ladybird へようこそ</h1>
+                <p class="muted">これらの項目は、あとから設定でいつでも変更できます。</p>
             </header>
             <fieldset id="setup-options" disabled>
                 <section aria-labelledby="search-engine-title">
                     <div class="section-heading">
-                        <h2 id="search-engine-title">Search engine</h2>
-                        <p class="muted small">Optional</p>
+                        <h2 id="search-engine-title">検索エンジン</h2>
+                        <p class="muted small">任意</p>
                     </div>
                     <div
                         id="search-engines"
@@ -47,7 +47,7 @@ SPDX-License-Identifier: BSD-2-Clause
                     ></div>
                     <div id="search-suggestions" class="switch-card control-row hidden">
                         <label for="search-suggestions-enabled">
-                            <span id="search-suggestions-title">Show search suggestions</span>
+                            <span id="search-suggestions-title">検索候補を表示</span>
                             <p id="search-suggestions-description" class="muted small description"></p>
                         </label>
                         <input
@@ -60,7 +60,7 @@ SPDX-License-Identifier: BSD-2-Clause
                     </div>
                 </section>
                 <section id="tab-layout-section" aria-labelledby="tab-layout-title">
-                    <h2 id="tab-layout-title">Layout</h2>
+                    <h2 id="tab-layout-title">レイアウト</h2>
                     <div class="tab-options" role="radiogroup" aria-labelledby="tab-layout-title">
                         <label class="tab-option choice-card">
                             <input type="radio" name="tab-layout" value="horizontal" checked />
@@ -68,7 +68,7 @@ SPDX-License-Identifier: BSD-2-Clause
                                 <span class="preview-strip"><i class="active"></i><i></i><i></i></span>
                                 <span class="preview-toolbar"><i></i></span>
                             </span>
-                            <span class="tab-option-label">Tabs on top</span>
+                            <span class="tab-option-label">タブを上部に配置</span>
                         </label>
                         <label class="tab-option choice-card">
                             <input type="radio" name="tab-layout" value="vertical" />
@@ -78,7 +78,7 @@ SPDX-License-Identifier: BSD-2-Clause
                                     ><span class="preview-toolbar"><i></i></span
                                 ></span>
                             </span>
-                            <span class="tab-option-label">Tabs on the side</span>
+                            <span class="tab-option-label">タブを側面に配置</span>
                         </label>
                         <label class="tab-option choice-card">
                             <input type="radio" name="tab-layout" value="sidebar" />
@@ -86,51 +86,51 @@ SPDX-License-Identifier: BSD-2-Clause
                                 <span class="preview-sidebar"><b></b><i></i><i class="active"></i><i></i></span>
                                 <span class="preview-main"></span>
                             </span>
-                            <span class="tab-option-label">Everything in the sidebar</span>
+                            <span class="tab-option-label">すべてをサイドバーに配置</span>
                         </label>
                     </div>
                 </section>
                 <section aria-labelledby="color-theme-title">
-                    <h2 id="color-theme-title">Color</h2>
+                    <h2 id="color-theme-title">カラー</h2>
                     <div id="color-theme" class="color-swatches" role="radiogroup" aria-labelledby="color-theme-title">
-                        <label class="color-swatch system-swatch" title="System" style="--swatch: #8e8e93">
-                            <input type="radio" name="color-theme" value="neutral" aria-label="System" />
+                        <label class="color-swatch system-swatch" title="システム" style="--swatch: #8e8e93">
+                            <input type="radio" name="color-theme" value="neutral" aria-label="システム" />
                         </label>
-                        <label class="color-swatch" title="Harbor" style="--swatch: #2f6fd6">
-                            <input type="radio" name="color-theme" value="harbor" aria-label="Harbor" />
+                        <label class="color-swatch" title="ハーバー" style="--swatch: #2f6fd6">
+                            <input type="radio" name="color-theme" value="harbor" aria-label="ハーバー" />
                         </label>
-                        <label class="color-swatch" title="Glacier" style="--swatch: #1798b8">
-                            <input type="radio" name="color-theme" value="glacier" aria-label="Glacier" />
+                        <label class="color-swatch" title="グレイシャー" style="--swatch: #1798b8">
+                            <input type="radio" name="color-theme" value="glacier" aria-label="グレイシャー" />
                         </label>
-                        <label class="color-swatch" title="Lagoon" style="--swatch: #12957f">
-                            <input type="radio" name="color-theme" value="lagoon" aria-label="Lagoon" />
+                        <label class="color-swatch" title="ラグーン" style="--swatch: #12957f">
+                            <input type="radio" name="color-theme" value="lagoon" aria-label="ラグーン" />
                         </label>
-                        <label class="color-swatch" title="Moss" style="--swatch: #3b8f3e">
-                            <input type="radio" name="color-theme" value="moss" aria-label="Moss" />
+                        <label class="color-swatch" title="モス" style="--swatch: #3b8f3e">
+                            <input type="radio" name="color-theme" value="moss" aria-label="モス" />
                         </label>
-                        <label class="color-swatch" title="Saffron" style="--swatch: #c99500">
-                            <input type="radio" name="color-theme" value="saffron" aria-label="Saffron" />
+                        <label class="color-swatch" title="サフラン" style="--swatch: #c99500">
+                            <input type="radio" name="color-theme" value="saffron" aria-label="サフラン" />
                         </label>
-                        <label class="color-swatch" title="Copper" style="--swatch: #d0631c">
-                            <input type="radio" name="color-theme" value="copper" aria-label="Copper" />
+                        <label class="color-swatch" title="カッパー" style="--swatch: #d0631c">
+                            <input type="radio" name="color-theme" value="copper" aria-label="カッパー" />
                         </label>
-                        <label class="color-swatch" title="Cherry" style="--swatch: #d1344b">
-                            <input type="radio" name="color-theme" value="cherry" aria-label="Cherry" />
+                        <label class="color-swatch" title="チェリー" style="--swatch: #d1344b">
+                            <input type="radio" name="color-theme" value="cherry" aria-label="チェリー" />
                         </label>
-                        <label class="color-swatch" title="Blossom" style="--swatch: #d2459a">
-                            <input type="radio" name="color-theme" value="blossom" aria-label="Blossom" />
+                        <label class="color-swatch" title="ブロッサム" style="--swatch: #d2459a">
+                            <input type="radio" name="color-theme" value="blossom" aria-label="ブロッサム" />
                         </label>
-                        <label class="color-swatch" title="Lavender" style="--swatch: #7563d4">
-                            <input type="radio" name="color-theme" value="lavender" aria-label="Lavender" />
+                        <label class="color-swatch" title="ラベンダー" style="--swatch: #7563d4">
+                            <input type="radio" name="color-theme" value="lavender" aria-label="ラベンダー" />
                         </label>
                     </div>
                 </section>
                 <section class="switch-list">
                     <div class="switch-row control-row">
                         <label for="enable-content-blocking">
-                            <h2 id="ad-blocking-title">Block ads, trackers and more</h2>
+                            <h2 id="ad-blocking-title">広告やトラッカーなどをブロック</h2>
                             <p class="muted small description">
-                                Pages load faster. If a site breaks, turn it off for that site from the address bar.
+                                ページの読み込みが速くなります。サイトが正しく表示されない場合は、アドレスバーからそのサイトのみオフにできます。
                             </p>
                         </label>
                         <input
@@ -142,17 +142,16 @@ SPDX-License-Identifier: BSD-2-Clause
                     </div>
                     <div class="switch-row control-row">
                         <label for="enable-update-checks">
-                            <h2 id="update-checks-title">Check for updates</h2>
+                            <h2 id="update-checks-title">アップデートを確認</h2>
                             <p class="muted small description">
-                                Ladybird tells you when a newer version is available. Shares your version and system
-                                type, without an identifier.
+                                新しいバージョンが利用可能になるとお知らせします。バージョンとシステム種別のみを送信し、識別子は含まれません。
                             </p>
                         </label>
                         <input id="enable-update-checks" type="checkbox" switch aria-labelledby="update-checks-title" />
                     </div>
                     <div id="default-browser" class="switch-row hidden">
                         <label id="default-browser-label">
-                            <h2>Default browser</h2>
+                            <h2>デフォルトのブラウザ</h2>
                             <p id="default-browser-description" class="muted small description" role="status"></p>
                         </label>
                         <button
@@ -161,14 +160,14 @@ SPDX-License-Identifier: BSD-2-Clause
                             type="button"
                             aria-describedby="default-browser-description"
                         >
-                            Make default
+                            デフォルトに設定
                         </button>
                     </div>
                 </section>
             </fieldset>
             <footer>
                 <p id="save-status" class="muted small" role="status"></p>
-                <button id="start-browsing" class="primary-button" type="submit" disabled>Start browsing</button>
+                <button id="start-browsing" class="primary-button" type="submit" disabled>ブラウジングを開始</button>
             </footer>
         </form>
     </body>

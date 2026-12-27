@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
     <head>
-        <title>History</title>
+        <title>履歴</title>
         <link rel="icon" type="image/svg+xml" href="resource://icons/16x16/page-history.svg" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/ladybird.css" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/about-pages/webui.css" />
@@ -227,9 +227,9 @@
     </head>
     <body>
         <div class="history-header">
-            <h1>History</h1>
+            <h1>履歴</h1>
             <label class="search-field">
-                <span class="visually-hidden">Search history</span>
+                <span class="visually-hidden">履歴を検索</span>
                 <svg
                     viewBox="0 0 16 16"
                     fill="none"
@@ -240,16 +240,16 @@
                 >
                     <path d="M7 2.5a4.5 4.5 0 1 1 0 9a4.5 4.5 0 1 1 0-9zM10.5 10.5L14 14" />
                 </svg>
-                <input id="history-search" type="search" placeholder="Search history" spellcheck="false" autofocus />
+                <input id="history-search" type="search" placeholder="履歴を検索" spellcheck="false" autofocus />
             </label>
-            <button id="clear-history" class="secondary-button">Clear history…</button>
+            <button id="clear-history" class="secondary-button">履歴を消去…</button>
         </div>
 
-        <div id="history-status" class="history-status">Loading history…</div>
+        <div id="history-status" class="history-status">履歴を読み込み中…</div>
         <div id="history-empty" class="history-empty hidden"></div>
         <div id="history-groups" class="history-groups"></div>
         <div id="history-actions" class="history-actions hidden">
-            <button id="load-more" class="secondary-button">Load more</button>
+            <button id="load-more" class="secondary-button">さらに読み込む</button>
         </div>
 
         <script type="module">
@@ -263,9 +263,13 @@
             const historyActions = document.querySelector("#history-actions");
             const loadMoreButton = document.querySelector("#load-more");
 
-            const timeFormatter = new Intl.DateTimeFormat([], { timeStyle: "short" });
-            const todayFormatter = new Intl.DateTimeFormat([], { weekday: "long", month: "long", day: "numeric" });
-            const dateFormatter = new Intl.DateTimeFormat([], {
+            const timeFormatter = new Intl.DateTimeFormat("ja-JP", { timeStyle: "short" });
+            const todayFormatter = new Intl.DateTimeFormat("ja-JP", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+            });
+            const dateFormatter = new Intl.DateTimeFormat("ja-JP", {
                 weekday: "long",
                 month: "long",
                 day: "numeric",
@@ -292,8 +296,8 @@
                 const entryDay = startOfDay(entryDate);
                 const dayDelta = Math.round((today.getTime() - entryDay.getTime()) / 86400000);
 
-                if (dayDelta === 0) return `Today · ${todayFormatter.format(entryDate)}`;
-                if (dayDelta === 1) return "Yesterday";
+                if (dayDelta === 0) return `今日 · ${todayFormatter.format(entryDate)}`;
+                if (dayDelta === 1) return "昨日";
 
                 return dateFormatter.format(entryDate);
             }
@@ -340,7 +344,7 @@
 
             function removeEntry(entry) {
                 const name = entry.title || entry.url;
-                if (!window.confirm(`Remove ${name} from browsing history?`)) return;
+                if (!window.confirm(`「${name}」を閲覧履歴から削除しますか？`)) return;
 
                 ladybird.sendMessage("removeHistoryEntry", { url: entry.url });
                 refreshHistory();
@@ -349,7 +353,7 @@
             function forgetSite(entry) {
                 if (!entry.siteKey) return;
 
-                if (!window.confirm(`Forget all history from ${entry.siteKey}?`)) return;
+                if (!window.confirm(`${entry.siteKey} の履歴をすべて削除しますか？`)) return;
 
                 ladybird.sendMessage("forgetHistorySite", { url: entry.url });
                 refreshHistory();
@@ -366,7 +370,7 @@
             function createEntryMenu(entry, title) {
                 const toggle = createElement("button", {
                     className: "menu-toggle",
-                    title: "History entry options",
+                    title: "履歴項目のオプション",
                     innerHTML: `
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                             <circle cx="3.5" cy="8" r="1.25" />
@@ -375,13 +379,13 @@
                         </svg>
                     `,
                 });
-                toggle.setAttribute("aria-label", `Actions for ${title}`);
+                toggle.setAttribute("aria-label", `${title} の操作`);
                 toggle.setAttribute("aria-haspopup", "menu");
                 toggle.setAttribute("aria-expanded", "false");
 
                 const forgetButton = createElement("button", {
                     className: "menu-item",
-                    textContent: "Forget site",
+                    textContent: "このサイトの履歴をすべて削除",
                     onclick: event => {
                         event.preventDefault();
                         closeOpenMenu();
@@ -393,7 +397,7 @@
 
                 const removeButton = createElement("button", {
                     className: "menu-item",
-                    textContent: "Remove from history",
+                    textContent: "履歴から削除",
                     onclick: event => {
                         event.preventDefault();
                         closeOpenMenu();
@@ -479,13 +483,13 @@
 
             function renderStatus() {
                 if (state.isLoading && state.entries.length === 0) {
-                    historyStatus.textContent = "Loading history…";
+                    historyStatus.textContent = "履歴を読み込み中…";
                     return;
                 }
 
                 if (state.query) {
                     if (state.isLoading) {
-                        historyStatus.textContent = `Searching for "${state.query}"…`;
+                        historyStatus.textContent = `「${state.query}」を検索中…`;
                         return;
                     }
 
@@ -494,7 +498,7 @@
                 }
 
                 if (state.isLoading) {
-                    historyStatus.textContent = "Loading more history…";
+                    historyStatus.textContent = "履歴をさらに読み込み中…";
                     return;
                 }
 
@@ -509,15 +513,15 @@
                 if (!shouldShowEmpty) return;
 
                 historyEmpty.textContent = state.query
-                    ? "No history entries match this search."
-                    : "Pages you visit will show up here, grouped by day.";
+                    ? "検索条件に一致する履歴はありません。"
+                    : "閲覧したページが日付ごとにここに表示されます。";
             }
 
             function renderLoadMore() {
                 const shouldShowLoadMore = state.hasMore || state.isLoading;
                 historyActions.classList.toggle("hidden", !shouldShowLoadMore);
                 loadMoreButton.disabled = state.isLoading;
-                loadMoreButton.textContent = state.isLoading ? "Loading…" : "Load more";
+                loadMoreButton.textContent = state.isLoading ? "読み込み中…" : "さらに読み込む";
             }
 
             function render() {

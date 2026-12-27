@@ -462,12 +462,12 @@ public:
         // NB: AppKit lists the application's windows in the dock menu by itself.
         m_dock_menu = new QMenu(m_menu_bar);
 
-        auto* new_window_action = m_dock_menu->addAction("New Window");
+        auto* new_window_action = m_dock_menu->addAction("新しいウィンドウ");
         QObject::connect(new_window_action, &QAction::triggered, m_dock_menu, [] {
             Application::the().open_new_window(WebView::IsPrivate::No);
         });
 
-        auto* new_private_window_action = m_dock_menu->addAction("New Private Window");
+        auto* new_private_window_action = m_dock_menu->addAction("新しいプライベートウィンドウ");
         QObject::connect(new_private_window_action, &QAction::triggered, m_dock_menu, [] {
             Application::the().open_new_window(WebView::IsPrivate::Yes);
         });
@@ -610,10 +610,10 @@ Hub::UIInfo Application::current_ui_info() const
 
     QMessageBox dialog;
     dialog.setIcon(QMessageBox::Warning);
-    dialog.setText(QObject::tr(BROWSER_NAME " is already running, but it is not responding."));
-    dialog.setInformativeText(QObject::tr("To open " BROWSER_NAME " with this profile, the " BROWSER_NAME " that is running must be closed first. What its pages have not saved will be lost."));
-    auto* close_button = dialog.addButton(QObject::tr("Close " BROWSER_NAME), QMessageBox::DestructiveRole);
-    dialog.setDefaultButton(dialog.addButton(QMessageBox::Cancel));
+    dialog.setText(QObject::tr(BROWSER_NAME " はすでに実行中ですが、応答していません。"));
+    dialog.setInformativeText(QObject::tr("このプロファイルで " BROWSER_NAME " を開くには、実行中の " BROWSER_NAME " を先に終了する必要があります。保存されていないページの内容は失われます。"));
+    auto* close_button = dialog.addButton(QObject::tr(BROWSER_NAME " を終了"), QMessageBox::DestructiveRole);
+    dialog.setDefaultButton(dialog.addButton(QObject::tr("キャンセル"), QMessageBox::RejectRole));
     // NB: Nothing else of this launch is on the screen yet, so the question has to be where the user sees it.
     dialog.setWindowFlag(Qt::WindowStaysOnTopHint);
     QTimer::singleShot(0, &dialog, [&dialog] {
@@ -1166,16 +1166,16 @@ void Application::initialize_platform_actions(PageOptions const& options)
     m_bookmarks = make<Bookmarks>(*m_bookmark_store);
 
     m_web_ui_pages = make<WebUIPages>();
-    m_web_ui_pages->register_page("bookmarks"_string, "Bookmarks"_string, [](u64 web_ui_id, WebView::IsPrivate) -> NonnullOwnPtr<WebUIPage> {
+    m_web_ui_pages->register_page("bookmarks"_string, "ブックマーク"_string, [](u64 web_ui_id, WebView::IsPrivate) -> NonnullOwnPtr<WebUIPage> {
         return make<BookmarksPage>(web_ui_id);
     });
-    m_web_ui_pages->register_page("history"_string, "History"_string, [](u64 web_ui_id, WebView::IsPrivate is_private) -> NonnullOwnPtr<WebUIPage> {
+    m_web_ui_pages->register_page("history"_string, "履歴"_string, [](u64 web_ui_id, WebView::IsPrivate is_private) -> NonnullOwnPtr<WebUIPage> {
         return make<HistoryPage>(web_ui_id, is_private);
     });
-    m_web_ui_pages->register_page("downloads"_string, "Downloads"_string, [](u64 web_ui_id, WebView::IsPrivate is_private) -> NonnullOwnPtr<WebUIPage> {
+    m_web_ui_pages->register_page("downloads"_string, "ダウンロード"_string, [](u64 web_ui_id, WebView::IsPrivate is_private) -> NonnullOwnPtr<WebUIPage> {
         return make<DownloadsPage>(web_ui_id, is_private);
     });
-    m_web_ui_pages->register_page("version"_string, "Version"_string, [](u64 web_ui_id, WebView::IsPrivate) -> NonnullOwnPtr<WebUIPage> {
+    m_web_ui_pages->register_page("version"_string, "バージョン情報"_string, [](u64 web_ui_id, WebView::IsPrivate) -> NonnullOwnPtr<WebUIPage> {
         return make<VersionPage>(web_ui_id);
     });
 
@@ -1697,11 +1697,11 @@ void Application::offer_to_restore_unexpectedly_closed_tabs()
         if (new_tab_page && window->tab_count() > 1)
             window->close_tab_without_keeping_it(window->tab_index(new_tab_page));
     };
-    auto question = tab_count == 1 ? QStringLiteral("Restore the tab you had open?") : qformatted("Restore the {} tabs you had open?", tab_count);
+    auto question = tab_count == 1 ? QStringLiteral("開いていたタブを復元しますか？") : qformatted("開いていた {} 個のタブを復元しますか？", tab_count);
     Vector<PageCard::Button> buttons;
-    buttons.append({ "Not now", PageCard::ButtonRole::Secondary, {} });
-    buttons.append({ "Restore tabs", PageCard::ButtonRole::Primary, AK::move(restore_tabs) });
-    window.show_page_card(BrowserWindow::PageCardSlot::RestoreSession, BROWSER_NAME " quit unexpectedly", question, AK::move(buttons));
+    buttons.append({ "後で", PageCard::ButtonRole::Secondary, {} });
+    buttons.append({ "タブを復元", PageCard::ButtonRole::Primary, AK::move(restore_tabs) });
+    window.show_page_card(BrowserWindow::PageCardSlot::RestoreSession, BROWSER_NAME " が予期せず終了しました", question, AK::move(buttons));
 }
 
 void Application::open_startup_tabs(BrowserWindow& window, Vector<URL::URL> const& urls)
@@ -1984,7 +1984,7 @@ void Application::show_open_file_picker(QWidget* parent, QString const& title, Q
 
 void Application::choose_file_to_open(QWidget* parent, Function<void(URL::URL)> on_chosen)
 {
-    show_open_file_picker(parent, "Open file", "All Files (*.*)", [on_chosen = move(on_chosen)](QUrl const& file) {
+    show_open_file_picker(parent, "ファイルを開く", "すべてのファイル (*.*)", [on_chosen = move(on_chosen)](QUrl const& file) {
         if (auto url = ak_url_from_qurl(file); url.has_value())
             on_chosen(url.release_value());
     });
@@ -2127,11 +2127,11 @@ bool Application::confirm_stop_active_downloads(QWidget* parent)
         QPointer<QMessageBox> dialog = new QMessageBox(parent ? parent : active_window_if_any());
         dialog->setWindowTitle(BROWSER_NAME);
         dialog->setIcon(QMessageBox::Warning);
-        dialog->setText("Downloads are still in progress.");
-        dialog->setInformativeText("Quitting will cancel downloads that cannot be resumed.");
-        auto* quit_button = dialog->addButton("Quit and Cancel Downloads", QMessageBox::DestructiveRole);
-        dialog->addButton(QMessageBox::Cancel);
-        dialog->setDefaultButton(QMessageBox::Cancel);
+        dialog->setText("ダウンロードが進行中です。");
+        dialog->setInformativeText("終了すると、再開できないダウンロードがキャンセルされます。");
+        auto* quit_button = dialog->addButton("終了してダウンロードをキャンセル", QMessageBox::DestructiveRole);
+        auto* cancel_button = dialog->addButton("キャンセル", QMessageBox::RejectRole);
+        dialog->setDefaultButton(cancel_button);
         dialog->exec();
         if (!dialog)
             return false;
@@ -2688,7 +2688,7 @@ void Application::ask_user_for_download_path(u64 request_id, ByteString const& f
         ? qstring_from_ak_string(suggested_path.dirname())
         : QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
 
-    auto* dialog = new QFileDialog(nullptr, "Select save location", directory);
+    auto* dialog = new QFileDialog(nullptr, "保存先を選択", directory);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setAcceptMode(QFileDialog::AcceptSave);
     dialog->selectFile(qstring_from_ak_string(suggested_path.basename()));
@@ -2718,12 +2718,12 @@ static QMessageBox* create_message_box(QMessageBox::Icon icon, StringView text, 
 
 void Application::display_download_confirmation_dialog(StringView download_name, ByteString const& path) const
 {
-    auto message = MUST(String::formatted("{} saved to: {}", download_name, path));
+    auto message = MUST(String::formatted("{} を保存しました: {}", download_name, path));
 
     auto* dialog = create_message_box(QMessageBox::Information, message, active_window_if_any());
 
     auto* open_folder_button = dialog->addButton(QMessageBox::Open);
-    open_folder_button->setText("Open folder");
+    open_folder_button->setText("フォルダーを開く");
     QObject::connect(open_folder_button, &QAbstractButton::clicked, [path_url = QUrl::fromLocalFile(qstring_from_ak_string(LexicalPath { path }.dirname()))] {
         QDesktopServices::openUrl(path_url);
     });
@@ -2751,10 +2751,10 @@ void Application::show_openssl_mismatch_card(BrowserWindow& window)
     auto mismatch = m_openssl_mismatch_awaiting_window.release_value();
 
     Vector<PageCard::Button> buttons;
-    buttons.append({ "Dismiss", PageCard::ButtonRole::Primary, {} });
-    auto text = qformatted(BROWSER_NAME " was built against OpenSSL {}, but your system's curl uses OpenSSL {}. Secure connections work without some of " BROWSER_NAME "'s own checks until " BROWSER_NAME " is rebuilt.",
+    buttons.append({ "閉じる", PageCard::ButtonRole::Primary, {} });
+    auto text = qformatted(BROWSER_NAME " は OpenSSL {} でビルドされていますが、システムの curl は OpenSSL {} を使用しています。" BROWSER_NAME " を再ビルドするまで、安全な接続では " BROWSER_NAME " 独自の検証の一部が省略されます。",
         mismatch.linked_openssl_version, mismatch.curl_openssl_version);
-    window.show_page_card(BrowserWindow::PageCardSlot::RebuildNeeded, "This build of " BROWSER_NAME " is out of date", text, move(buttons));
+    window.show_page_card(BrowserWindow::PageCardSlot::RebuildNeeded, "この " BROWSER_NAME " ビルドは古くなっています", text, move(buttons));
 }
 
 #if defined(LADYBIRD_HAS_UPDATE_CHECK)
@@ -2776,31 +2776,31 @@ void Application::display_update_check_result(WebView::UpdateCheckResult::Kind k
             set_update_offer({});
     };
     auto show_result_with_downloads = [&](QString const& title, QString const& text) {
-        MessagePopover::Action downloads { "Go to downloads", [] {
+        MessagePopover::Action downloads { "ダウンロードページへ", [] {
                                               if (auto url = URL::Parser::basic_parse("https://ladybird.org/download"sv); url.has_value())
                                                   Application::the().open_url_in_new_tab(*url, Web::HTML::ActivateTab::Yes, {}, WebView::IsPrivate::No);
                                           } };
-        window_for_result().toolbar().show_update_check_result_popover(title, text, MessagePopover::Action { "Close", {} }, move(downloads));
+        window_for_result().toolbar().show_update_check_result_popover(title, text, MessagePopover::Action { "閉じる", {} }, move(downloads));
     };
 
     switch (kind) {
     case WebView::UpdateCheckResult::Kind::UpToDate:
         withdraw_update_offer();
-        window_for_result().toolbar().show_update_check_result_popover(BROWSER_NAME " is up to date", qformatted("You're on {}, the newest version.", current_version), {});
+        window_for_result().toolbar().show_update_check_result_popover(BROWSER_NAME " は最新です", qformatted("最新バージョン ({}) を使用しています。", current_version), {});
         return;
     case WebView::UpdateCheckResult::Kind::NewerThanReleases:
         withdraw_update_offer();
-        show_result_with_downloads("Your " BROWSER_NAME " is newer than the latest release", qformatted("You're on {}, and the latest release is {}. You may want to install the latest release instead.", current_version, version.value_or({})));
+        show_result_with_downloads("使用中の " BROWSER_NAME " は最新リリースより新しいバージョンです", qformatted("現在のバージョンは {}、最新リリースは {} です。必要に応じて最新リリースをインストールしてください。", current_version, version.value_or({})));
         return;
     case WebView::UpdateCheckResult::Kind::NoReleaseForSystem:
         withdraw_update_offer();
-        show_result_with_downloads("No release of " BROWSER_NAME " for your system", qformatted("You're on {}. The downloads page may have another version that works on your system.", current_version));
+        show_result_with_downloads("お使いのシステム向けの " BROWSER_NAME " リリースがありません", qformatted("現在のバージョンは {} です。ダウンロードページにお使いのシステムで動作する別のバージョンがある可能性があります。", current_version));
         return;
     case WebView::UpdateCheckResult::Kind::DevelopmentBuild:
-        window_for_result().toolbar().show_update_check_result_popover("This is a development build", "Development builds of " BROWSER_NAME " do not check for updates.", {});
+        window_for_result().toolbar().show_update_check_result_popover("これは開発ビルドです", BROWSER_NAME " の開発ビルドではアップデートの確認を行いません。", {});
         return;
     case WebView::UpdateCheckResult::Kind::Failed:
-        window_for_result().toolbar().show_update_check_result_popover(BROWSER_NAME " could not check for updates", "Check your internet connection, and try again.", MessagePopover::Action { "Try again", [] { HubConnection::the().async_check_for_updates(WebView::UpdateCheckTrigger::UserInitiated); } });
+        window_for_result().toolbar().show_update_check_result_popover(BROWSER_NAME " のアップデートを確認できませんでした", "インターネット接続を確認して、もう一度お試しください。", MessagePopover::Action { "再試行", [] { HubConnection::the().async_check_for_updates(WebView::UpdateCheckTrigger::UserInitiated); } });
         return;
     case WebView::UpdateCheckResult::Kind::UpdateAvailable:
         break;
@@ -2891,7 +2891,7 @@ Optional<QString> Application::update_button_label() const
 {
     if (!m_update_offer.has_value())
         return {};
-    return m_update_offer->kind == UpdateOffer::Kind::RestartAfterUpdate ? "Restart to update" : "Update";
+    return m_update_offer->kind == UpdateOffer::Kind::RestartAfterUpdate ? "再起動してアップデート" : "アップデート";
 }
 
 // Every window shows the update button while there is an offer. A popover of an offer that changed would act on the old
@@ -2916,8 +2916,8 @@ void Application::show_update_popover(BrowserWindow& window)
         // A temporary profile is gone once Ladybird quits, and its windows and tabs with it. A session that could not be
         // saved, as when its database would not open, is gone as well.
         auto reopens = !m_profile_is_temporary && m_session_store && m_session_store->is_persistent();
-        auto text = reopens ? "Restart " BROWSER_NAME " to use the new version. Your windows and tabs will reopen, except private ones."_string : "Restart " BROWSER_NAME " to use the new version."_string;
-        toolbar.show_update_popover(BROWSER_NAME " was updated", qstring_from_ak_string(text), {}, MessagePopover::Action { "Not now", {} }, { "Restart", [] { Application::the().restart(); } });
+        auto text = reopens ? "新しいバージョンを使用するには " BROWSER_NAME " を再起動してください。プライベートウィンドウ以外のウィンドウとタブは再び開きます。"_string : "新しいバージョンを使用するには " BROWSER_NAME " を再起動してください。"_string;
+        toolbar.show_update_popover(BROWSER_NAME " がアップデートされました", qstring_from_ak_string(text), {}, MessagePopover::Action { "後で", {} }, { "再起動", [] { Application::the().restart(); } });
         return;
     }
 
@@ -2933,23 +2933,23 @@ void Application::show_update_popover(BrowserWindow& window)
 
     // The release page on GitHub holds the downloads of a release, and the release notes of one that names none of its own.
     auto release_page = URL::Parser::basic_parse(WebView::release_page_url(offer.version));
-    Optional<MessagePopover::Action> release_notes = MessagePopover::Action { "Release notes", open_url(offer.release_notes.has_value() ? offer.release_notes : release_page) };
+    Optional<MessagePopover::Action> release_notes = MessagePopover::Action { "リリースノート", open_url(offer.release_notes.has_value() ? offer.release_notes : release_page) };
     // A version skipped for the debug action would also be skipped when it is offered for real.
-    MessagePopover::Action skip { "Skip version", [version = offer.version, is_debug = offer.is_debug] {
+    MessagePopover::Action skip { "このバージョンをスキップ", [version = offer.version, is_debug = offer.is_debug] {
                                      if (!is_debug)
                                          HubConnection::the().async_skip_update_version(version);
                                      Application::the().set_update_offer({});
                                  } };
 
-    auto text = qformatted("You're on {}.", current_version);
-    MessagePopover::Action primary { "Download", open_url(move(release_page)) };
+    auto text = qformatted("現在のバージョンは {} です。", current_version);
+    MessagePopover::Action primary { "ダウンロード", open_url(move(release_page)) };
     if (WebView::install_method_traits(offer.install_method).repository.has_value()) {
-        text = qformatted("You're on {}. Your system's software updater installs it.", current_version);
+        text = qformatted("現在のバージョンは {} です。システムのソフトウェアアップデーターからインストールされます。", current_version);
         primary = release_notes.release_value();
     }
 #    if defined(LADYBIRD_HAS_SPARKLE)
     if (offer.install_method == WebView::InstallMethod::MacOSApp) {
-        primary = { "Install update", [is_debug = offer.is_debug] {
+        primary = { "アップデートをインストール", [is_debug = offer.is_debug] {
                        Application::the().set_update_offer({});
                        auto* software_updater = Application::the().software_updater();
                        if (!software_updater)
@@ -2961,7 +2961,7 @@ void Application::show_update_popover(BrowserWindow& window)
                    } };
     }
 #    endif
-    toolbar.show_update_popover(qformatted(BROWSER_NAME " {} is available", offer.version), text, move(release_notes), move(skip), move(primary));
+    toolbar.show_update_popover(qformatted(BROWSER_NAME " {} が利用可能です", offer.version), text, move(release_notes), move(skip), move(primary));
 #endif
 }
 

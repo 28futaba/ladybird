@@ -264,7 +264,7 @@ ExclusiveAccessToast::ExclusiveAccessToast(QWidget* parent)
     setAttribute(Qt::WA_NativeWindow);
 #endif
     setAttribute(Qt::WA_TranslucentBackground);
-    setAccessibleName("Exit full screen");
+    setAccessibleName("全画面表示を終了");
     setCursor(Qt::PointingHandCursor);
     hide();
     cast_floating_shadow(*this, FULLSCREEN_TOAST_HEIGHT / 2.0, FloatingShadowTone::Dark);
@@ -285,7 +285,7 @@ void ExclusiveAccessToast::set_notice(QString host, Notice notice)
 {
     m_host = AK::move(host);
     m_notice = notice;
-    setAccessibleName(notice == Notice::PointerLock ? QStringLiteral("Pointer locked") : QStringLiteral("Exit full screen"));
+    setAccessibleName(notice == Notice::PointerLock ? QStringLiteral("ポインターがロックされています") : QStringLiteral("全画面表示を終了"));
     // NB: A toast on display keeps its center as its text changes, as when the pointer lock ends while it shows.
     auto old_width = width();
     resize(sizeHint());
@@ -301,18 +301,18 @@ QString ExclusiveAccessToast::message() const
 {
     switch (m_notice) {
     case Notice::Fullscreen:
-        return m_host.isEmpty() ? QStringLiteral("Full screen") : QStringLiteral(" is now full screen");
+        return m_host.isEmpty() ? QStringLiteral("全画面表示") : QStringLiteral(" は全画面表示中です");
     case Notice::PointerLock:
-        return m_host.isEmpty() ? QStringLiteral("This page has control of your pointer") : QStringLiteral(" has control of your pointer");
+        return m_host.isEmpty() ? QStringLiteral("このページがポインターを操作しています") : QStringLiteral(" がポインターを操作しています");
     case Notice::FullscreenAndPointerLock:
-        return m_host.isEmpty() ? QStringLiteral("This page is full screen and has control of your pointer") : QStringLiteral(" is full screen and has control of your pointer");
+        return m_host.isEmpty() ? QStringLiteral("このページは全画面表示中で、ポインターを操作しています") : QStringLiteral(" は全画面表示中で、ポインターを操作しています");
     }
     VERIFY_NOT_REACHED();
 }
 
 QString ExclusiveAccessToast::action() const
 {
-    return m_notice == Notice::PointerLock ? QStringLiteral("Press Esc to show your cursor") : QStringLiteral("Press Esc to exit");
+    return m_notice == Notice::PointerLock ? QStringLiteral("Esc キーでカーソルを表示") : QStringLiteral("Esc キーで終了");
 }
 
 QSize ExclusiveAccessToast::sizeHint() const
@@ -670,14 +670,14 @@ void BrowserWindow::initialize_application_menu()
 
 #if defined(AK_OS_MACOS)
     // Like any Mac app's Window menu, this one sits before the Help menu, and AppKit adds its own window commands to it.
-    auto* window_menu = new QMenu("&Window", menuBar());
+    auto* window_menu = new QMenu("ウィンドウ(&W)", menuBar());
     menuBar()->insertMenu(Application::the().help_menu()->menuAction(), window_menu);
 
-    auto* minimize_action = window_menu->addAction("Minimize");
+    auto* minimize_action = window_menu->addAction("最小化");
     minimize_action->setShortcut(minimize_shortcut);
     connect(minimize_action, &QAction::triggered, this, [this] { showMinimized(); });
 
-    auto* zoom_action = window_menu->addAction("Zoom");
+    auto* zoom_action = window_menu->addAction("拡大/縮小");
     connect(zoom_action, &QAction::triggered, this, [this] { toggle_window_maximized(); });
 
     register_windows_menu(*window_menu, *this);
@@ -702,7 +702,7 @@ void BrowserWindow::initialize_ladybird_menu()
     m_ladybird_menu->addAction(application.new_private_window_action());
     m_ladybird_menu->addAction(application.reopen_recently_closed_tab_action());
     if (m_is_private == WebView::IsPrivate::Yes) {
-        auto* restart_private_session_action = m_ladybird_menu->addAction("Start a Fresh Private Session…");
+        auto* restart_private_session_action = m_ladybird_menu->addAction("新しいプライベートセッションを開始…");
         QObject::connect(restart_private_session_action, &QAction::triggered, this, [this] {
             if (m_current_tab)
                 m_current_tab->show_private_session_popover();
@@ -712,7 +712,7 @@ void BrowserWindow::initialize_ladybird_menu()
 
     m_ladybird_menu->addMenu(application.history_menu());
     m_ladybird_menu->addMenu(application.bookmarks_menu());
-    auto* downloads_action = add_menu_action(*m_ladybird_menu, "Downloads"sv, [this] {
+    auto* downloads_action = add_menu_action(*m_ladybird_menu, "ダウンロード"sv, [this] {
         toolbar().show_downloads_popover();
     });
     set_shortcut_hint(*downloads_action, *application.open_downloads_action());
@@ -756,26 +756,26 @@ void BrowserWindow::initialize_window_context_menu()
 {
     m_window_context_menu = new QMenu(this);
 
-    auto* new_tab_action = m_window_context_menu->addAction("New &Tab");
+    auto* new_tab_action = m_window_context_menu->addAction("新しいタブ(&T)");
     QObject::connect(new_tab_action, &QAction::triggered, this, [this] {
         open_new_tab();
     });
 
-    m_reopen_closed_tab_action = m_window_context_menu->addAction("&Reopen Closed Tab");
+    m_reopen_closed_tab_action = m_window_context_menu->addAction("閉じたタブを開き直す(&R)");
     QObject::connect(m_reopen_closed_tab_action, &QAction::triggered, this, [this] {
         Application::the().reopen_recently_closed_tab(this);
     });
 
     m_window_context_menu->addSeparator();
 
-    m_always_on_top_action = m_window_context_menu->addAction("Always on T&op");
+    m_always_on_top_action = m_window_context_menu->addAction("常に最前面に表示(&O)");
     m_always_on_top_action->setCheckable(true);
     QObject::connect(m_always_on_top_action, &QAction::triggered, this, &BrowserWindow::set_always_on_top);
 
     m_window_context_menu->addSeparator();
 
     // The tab layouts of Settings, with the sidebar's side made part of the choice.
-    auto* tab_layout_menu = m_window_context_menu->addMenu("Tab &Layout");
+    auto* tab_layout_menu = m_window_context_menu->addMenu("タブのレイアウト(&L)");
     m_tab_layout_actions = new QActionGroup(this);
     auto add_tab_layout = [&](char const* text, TabLayoutChoice choice) {
         auto* action = tab_layout_menu->addAction(text);
@@ -793,10 +793,10 @@ void BrowserWindow::initialize_window_context_menu()
             Application::settings().set_tab_settings(tab_settings);
         });
     };
-    add_tab_layout("Along the &Top", TabLayoutChoice::AlongTheTop);
-    add_tab_layout("Down the &Left Side", TabLayoutChoice::DownTheLeftSide);
-    add_tab_layout("Down the &Right Side", TabLayoutChoice::DownTheRightSide);
-    add_tab_layout("In the &Sidebar", TabLayoutChoice::InTheSidebar);
+    add_tab_layout("上部(&T)", TabLayoutChoice::AlongTheTop);
+    add_tab_layout("左側(&L)", TabLayoutChoice::DownTheLeftSide);
+    add_tab_layout("右側(&R)", TabLayoutChoice::DownTheRightSide);
+    add_tab_layout("サイドバー内(&S)", TabLayoutChoice::InTheSidebar);
 }
 
 void BrowserWindow::show_window_context_menu(QPoint global_position)
@@ -985,7 +985,7 @@ Tab& BrowserWindow::create_restored_tab(RestoredSessionTab const& restored, int 
 
     if (!m_current_tab)
         set_current_tab(tab);
-    m_tabs_container->insert_tab(index, tab, "New Tab");
+    m_tabs_container->insert_tab(index, tab, "新しいタブ");
     initialize_tab(tab);
 
     auto history = session().load_tab_history(restored.tab_id);
@@ -1007,7 +1007,7 @@ Tab& BrowserWindow::create_new_tab(Web::HTML::ActivateTab activate_tab, Optional
         set_current_tab(tab);
     }
 
-    m_tabs_container->add_tab(tab, "New Tab");
+    m_tabs_container->add_tab(tab, "新しいタブ");
     if (activate_tab == Web::HTML::ActivateTab::Yes)
         m_tabs_container->set_current_tab(tab);
 
@@ -1136,7 +1136,7 @@ Tab& BrowserWindow::insert_new_tab(Tab& new_tab, Web::HTML::ActivateTab activate
         break;
     }
     // A new tab is unpinned, so it never lands inside the pinned group.
-    m_tabs_container->insert_tab(constrain_insertion_index(insertion_index, false), tab, "New Tab");
+    m_tabs_container->insert_tab(constrain_insertion_index(insertion_index, false), tab, "新しいタブ");
 
     if (activate_tab == Web::HTML::ActivateTab::Yes)
         m_tabs_container->set_current_tab(tab);
@@ -1254,7 +1254,7 @@ void BrowserWindow::adopt_tab(Tab& tab, int index, Web::HTML::ActivateTab activa
     index = constrain_insertion_index(index, tab.is_pinned());
 
     tab.set_window(*this);
-    m_tabs_container->insert_tab(index, &tab, "New Tab");
+    m_tabs_container->insert_tab(index, &tab, "新しいタブ");
     if (tab.is_loaded())
         tab.view().finish_window_move();
     if (!m_session_window_id.has_value())
@@ -1796,7 +1796,7 @@ int BrowserWindow::tab_index(Tab* tab)
 void BrowserWindow::update_window_title(QString const& title)
 {
     char const* format = is_private() == WebView::IsPrivate::Yes
-        ? "%1 - " BROWSER_PRODUCT_NAME " (Private)"
+        ? "%1 - " BROWSER_PRODUCT_NAME " (プライベート)"
         : "%1 - " BROWSER_PRODUCT_NAME;
     setWindowTitle(QString(format).arg(title));
 }
@@ -1840,7 +1840,7 @@ void BrowserWindow::initialize_tab_buttons(Tab* tab)
 TabBarButton* BrowserWindow::create_tab_close_button(Tab& tab)
 {
     auto* close_button = new TabBarButton(create_chrome_icon(ChromeIcon::TabClose, Theme::chrome_palette(*this)), TabBarButton::Role::Close);
-    close_button->setToolTip("Close Tab");
+    close_button->setToolTip("タブを閉じる");
     connect(close_button, &QPushButton::clicked, this, [this, tab = &tab]() {
         m_tabs_container->tab_bar()->lock_tab_widths();
         request_to_close_tab(m_tabs_container->index_of(tab));
@@ -2019,7 +2019,7 @@ void BrowserWindow::update_menu_bar_window_control_icons()
     auto is_maximized = this->isMaximized();
     m_menu_bar_minimize_window_button->setIcon(create_chrome_icon(ChromeIcon::WindowMinimize, Theme::chrome_palette(*this)));
     m_menu_bar_maximize_window_button->setIcon(create_chrome_icon(is_maximized ? ChromeIcon::WindowRestore : ChromeIcon::WindowMaximize, Theme::chrome_palette(*this)));
-    m_menu_bar_maximize_window_button->setToolTip(is_maximized ? "Restore" : "Maximize");
+    m_menu_bar_maximize_window_button->setToolTip(is_maximized ? "元に戻す" : "最大化");
     m_menu_bar_close_window_button->setIcon(create_chrome_icon(ChromeIcon::WindowClose, Theme::chrome_palette(*this)));
 }
 
@@ -2150,9 +2150,9 @@ QString BrowserWindow::tool_tip_for_page_mute_state(Tab& tab) const
 {
     switch (tab.view().page_mute_state()) {
     case Web::HTML::MuteState::Muted:
-        return "Unmute tab";
+        return "タブのミュートを解除";
     case Web::HTML::MuteState::Unmuted:
-        return "Mute tab";
+        return "タブをミュート";
     }
 
     VERIFY_NOT_REACHED();

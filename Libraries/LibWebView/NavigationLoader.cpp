@@ -329,7 +329,7 @@ void NavigationLoader::process_navigation_response()
         }
         populate_document(Web::HTML::NavigationErrorPage {
                               .failed_url = m_result->failed_url.value_or(m_request.history_entry.url),
-                              .message = error->value_or("Unknown error"_utf16),
+                              .message = error->value_or("不明なエラー"_utf16),
                           },
             IsNavigationFailure::Yes);
         return;
@@ -502,7 +502,7 @@ void NavigationLoader::did_decide_response_handling(Web::HTML::NavigationRespons
             auto const& response = *params.response;
             auto error_page = Web::HTML::NavigationErrorPage {
                 .failed_url = response.url().value(),
-                .message = Utf16String::formatted("HTTP error: {} {}", response.status(), response.status_message()),
+                .message = Utf16String::formatted("HTTP エラー: {} {}", response.status(), response.status_message()),
             };
             finish_response_without_body(empty_body_timing);
             params.response_body = Empty {};
@@ -718,7 +718,7 @@ Optional<Web::HTML::NavigationErrorPage> NavigationLoader::check_whether_the_res
         // FIXME: File spec issue stating that the request can be null (e.g. from a srcdoc resource).
         if (navigation_params->request
             && Web::ContentSecurityPolicy::should_navigation_response_to_navigation_request_of_type_in_target_be_blocked_by_content_security_policy(response_url, csp_list, container_document_origins, report_response_violation) == Web::ContentSecurityPolicy::Directives::Directive::Result::Blocked) {
-            return "The request was denied."_utf16;
+            return "リクエストは拒否されました。"_utf16;
         }
 
         //       - navigationParams's reserved environment is non-null and the result of checking a navigation
@@ -726,14 +726,14 @@ Optional<Web::HTML::NavigationErrorPage> NavigationLoader::check_whether_the_res
         //         navigationParams's policy container's embedder policy is false; or
         if (navigation_params->reserved_environment.has_value()
             && !check_a_navigation_responses_adherence_to_its_embedder_policy(navigable, navigation_params->policy_container->embedder_policy)) {
-            return "Blocked by Cross-Origin-Embedder-Policy"_utf16;
+            return "Cross-Origin-Embedder-Policy によりブロックされました"_utf16;
         }
 
         //       - the result of checking a navigation response's adherence to `X-Frame-Options` given
         //         navigationParams's response, navigable, navigationParams's policy container's CSP list, and
         //         navigationParams's origin is false,
         if (!Web::HTML::check_a_navigation_responses_adherence_to_x_frame_options(navigation_params->response->header_list(), container_document_origins, csp_list, navigation_params->origin))
-            return "The request was denied."_utf16;
+            return "リクエストは拒否されました。"_utf16;
         return {};
     }();
 

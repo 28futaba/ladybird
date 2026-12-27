@@ -83,7 +83,7 @@ ScreenshotSelectionOverlay::ScreenshotSelectionOverlay(QImage frame, QWidget* pa
     layout->setSpacing(INSTRUCTIONS_ROW_SPACING);
     auto* text_layout = new QHBoxLayout;
     text_layout->setSpacing(INSTRUCTIONS_BUTTON_SPACING);
-    auto text = purpose == Purpose::ReportIssue ? tr("Drag to select the part of the page that shows the problem.") : tr("Drag to select the part of the page to save.");
+    auto text = purpose == Purpose::ReportIssue ? tr("問題が表示されている部分をドラッグして選択してください。") : tr("保存したい範囲をドラッグして選択してください。");
     text_layout->addWidget(new InstructionsLabel(text, instructions), 1);
     layout->addLayout(text_layout);
     auto* button_layout = new QHBoxLayout;
@@ -104,15 +104,15 @@ ScreenshotSelectionOverlay::ScreenshotSelectionOverlay(QImage frame, QWidget* pa
         m_buttons.append(button);
         return button;
     };
-    add_button(*button_layout, tr("Capture Visible Page"), "ScreenshotSelectionWholeFrameButton", [this] { use_whole_frame(); });
+    add_button(*button_layout, tr("表示範囲をキャプチャ"), "ScreenshotSelectionWholeFrameButton", [this] { use_whole_frame(); });
     // A report can go without a screenshot, and a saved screenshot can show all of the page rather than what is visible.
     if (purpose == Purpose::ReportIssue)
-        add_button(*button_layout, tr("Continue Without Screenshot"), "ScreenshotSelectionSkipButton", [this] { skip(); });
+        add_button(*button_layout, tr("スクリーンショットなしで続行"), "ScreenshotSelectionSkipButton", [this] { skip(); });
     else
-        add_button(*button_layout, tr("Capture Full Page"), "ScreenshotSelectionFullPageButton", [this] { use_full_page(); });
+        add_button(*button_layout, tr("ページ全体をキャプチャ"), "ScreenshotSelectionFullPageButton", [this] { use_full_page(); });
     m_close_button = add_button(*text_layout, {}, "ScreenshotSelectionCancelButton", [this] { dismiss(); });
-    m_close_button->setToolTip(tr("Close"));
-    m_close_button->setAccessibleName(tr("Close"));
+    m_close_button->setToolTip(tr("閉じる"));
+    m_close_button->setAccessibleName(tr("閉じる"));
 
     m_instructions = instructions;
     update_chrome_style();

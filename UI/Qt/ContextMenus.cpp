@@ -75,9 +75,9 @@ static void add_open_in_new_tab_action(QMenu& menu, u64 view_id, StringView text
 static void add_open_url_actions(QMenu& menu, RemoteView& view, URL::URL const& url, Optional<Web::HTML::PreparedNavigationDescriptor> const& navigation)
 {
     auto view_id = view.view_id();
-    add_open_in_new_tab_action(menu, view_id, "Open Link in New Tab"sv, url, navigation);
+    add_open_in_new_tab_action(menu, view_id, "リンクを新しいタブで開く"sv, url, navigation);
     if (view.is_private() == WebView::IsPrivate::No) {
-        add_menu_action(menu, "Open Link in New Window"sv, on_view(view_id, [url, navigation](RemoteView& view) {
+        add_menu_action(menu, "リンクを新しいウィンドウで開く"sv, on_view(view_id, [url, navigation](RemoteView& view) {
             if (navigation.has_value())
                 view.open_navigation_in_new_window(*navigation, WebView::IsPrivate::No);
             else
@@ -85,7 +85,7 @@ static void add_open_url_actions(QMenu& menu, RemoteView& view, URL::URL const& 
         }));
     }
     if (Application::the().supports_private_browsing_windows()) {
-        add_menu_action(menu, "Open Link in Private Window"sv, on_view(view_id, [url, navigation](RemoteView& view) {
+        add_menu_action(menu, "リンクをプライベートウィンドウで開く"sv, on_view(view_id, [url, navigation](RemoteView& view) {
             if (!navigation.has_value()) {
                 view.open_url_in_new_window(url, WebView::IsPrivate::Yes);
                 return;
@@ -105,11 +105,11 @@ static void add_link_actions(QMenu& menu, RemoteView& view, Web::HTML::PreparedN
     auto copy_url_text = [&] {
         switch (WebView::url_type(url)) {
         case WebView::URLType::Email:
-            return "Copy Email Address"sv;
+            return "メールアドレスをコピー"sv;
         case WebView::URLType::Telephone:
-            return "Copy Phone Number"sv;
+            return "電話番号をコピー"sv;
         case WebView::URLType::Other:
-            return "Copy Link"sv;
+            return "リンクをコピー"sv;
         }
         VERIFY_NOT_REACHED();
     }();
@@ -117,10 +117,10 @@ static void add_link_actions(QMenu& menu, RemoteView& view, Web::HTML::PreparedN
     add_open_url_actions(menu, view, url, navigation);
     menu.addSeparator();
     add_copy_url_action(menu, copy_url_text, url);
-    add_menu_action(menu, "Download Linked File"sv, on_view(view.view_id(), [url](RemoteView& view) {
+    add_menu_action(menu, "リンク先のファイルをダウンロード"sv, on_view(view.view_id(), [url](RemoteView& view) {
         view.download_url(url, RemoteView::PromptForPath::No);
     }));
-    add_menu_action(menu, "Save Link As…"sv, on_view(view.view_id(), [url](RemoteView& view) {
+    add_menu_action(menu, "名前を付けてリンク先を保存…"sv, on_view(view.view_id(), [url](RemoteView& view) {
         view.download_url(url, RemoteView::PromptForPath::Yes);
     }));
 }
@@ -145,7 +145,7 @@ static void add_look_up_action(QMenu& menu, u64 view_id, ContextMenuRequest cons
     if (!request.dictionary_lookup.has_value())
         return;
 
-    add_menu_action(menu, "Look Up"sv, on_view(view_id, [lookup = *request.dictionary_lookup, position = request.dictionary_lookup_position](RemoteView& view) {
+    add_menu_action(menu, "調べる"sv, on_view(view_id, [lookup = *request.dictionary_lookup, position = request.dictionary_lookup_position](RemoteView& view) {
         if (view.on_request_dictionary_lookup)
             view.on_request_dictionary_lookup(lookup, position);
     }));
@@ -177,14 +177,14 @@ static void add_spelling_actions(QMenu& menu, u64 view_id, ContextMenuRequest co
         });
     }
     if (request.spelling_guesses.is_empty()) {
-        auto* no_guesses_action = add_menu_action(menu, "No Guesses Found"sv);
+        auto* no_guesses_action = add_menu_action(menu, "候補が見つかりません"sv);
         no_guesses_action->setEnabled(false);
     }
     menu.addSeparator();
-    add_menu_action(menu, "Ignore Spelling"sv, [view_id, word = *request.misspelled_word]() {
+    add_menu_action(menu, "スペルを無視"sv, [view_id, word = *request.misspelled_word]() {
         HubConnection::the().async_view_ignore_misspelling(view_id, word);
     });
-    add_menu_action(menu, "Learn Spelling"sv, [view_id, word = *request.misspelled_word]() {
+    add_menu_action(menu, "スペルを登録"sv, [view_id, word = *request.misspelled_word]() {
         HubConnection::the().async_view_learn_misspelling(view_id, word);
     });
 }
@@ -202,7 +202,7 @@ static void add_inspect_element_action(QMenu& menu, u64 view_id, ContextMenuRequ
     if (!request.can_inspect_element)
         return;
     menu.addSeparator();
-    add_menu_action(menu, "Inspect Element"sv, [view_id]() {
+    add_menu_action(menu, "要素を検証"sv, [view_id]() {
         HubConnection::the().async_view_inspect_context_menu_element(view_id);
     });
 }
@@ -215,7 +215,7 @@ static QMenu& create_page_context_menu(WebContentView& view, ContextMenuRequest 
     // The page's own items are left out where the menu is about the text.
     auto is_about_page = !request.is_editable && !request.selected_text.has_value();
 
-    auto* menu = new QMenu("Page Context Menu", &view);
+    auto* menu = new QMenu("ページコンテキストメニュー", &view);
     add_spelling_actions(*menu, view_id, request);
     menu->addSeparator();
     add_look_up_action(*menu, view_id, request);
@@ -242,7 +242,7 @@ static QMenu& create_page_context_menu(WebContentView& view, ContextMenuRequest 
     report_website_issue_action.setEnabled(view.can_report_website_issue());
     menu->addSeparator();
     if (is_about_page) {
-        add_menu_action(*menu, "Take Screenshot…"sv, on_view(view_id, [](RemoteView& view) {
+        add_menu_action(*menu, "スクリーンショットを撮る…"sv, on_view(view_id, [](RemoteView& view) {
             if (view.on_request_screenshot)
                 view.on_request_screenshot();
         }));
@@ -255,7 +255,7 @@ static QMenu& create_selected_text_link_context_menu(WebContentView& view, Conte
 {
     auto view_id = view.view_id();
 
-    auto* menu = new QMenu("Selected Text Link Context Menu", &view);
+    auto* menu = new QMenu("選択テキストリンクのコンテキストメニュー", &view);
     add_look_up_action(*menu, view_id, request);
     add_open_url_actions(*menu, view, url, {});
     menu->addSeparator();
@@ -269,7 +269,7 @@ static QMenu& create_selected_text_link_context_menu(WebContentView& view, Conte
 
 static QMenu& create_link_context_menu(WebContentView& view, ContextMenuRequest const& request)
 {
-    auto* menu = new QMenu("Link Context Menu", &view);
+    auto* menu = new QMenu("リンクのコンテキストメニュー", &view);
     add_link_actions(*menu, view, *request.link_navigation);
     add_copy_link_to_highlight_action(*menu, view, request);
     add_inspect_element_action(*menu, view.view_id(), request);
@@ -282,8 +282,8 @@ static QMenu& create_image_context_menu(WebContentView& view, ContextMenuRequest
     auto const& navigation = *request.navigation;
     auto url = navigation.url;
 
-    auto* menu = new QMenu("Image Context Menu", &view);
-    auto* copy_image_action = create_action(*menu, "Copy Image"sv, [view_id]() {
+    auto* menu = new QMenu("画像のコンテキストメニュー", &view);
+    auto* copy_image_action = create_action(*menu, "画像をコピー"sv, [view_id]() {
         HubConnection::the().async_view_copy_context_menu_image(view_id);
     });
     copy_image_action->setEnabled(request.image_can_be_copied);
@@ -292,14 +292,14 @@ static QMenu& create_image_context_menu(WebContentView& view, ContextMenuRequest
         add_link_actions(*menu, view, *request.link_navigation);
         menu->addSeparator();
     }
-    add_open_in_new_tab_action(*menu, view_id, "Open Image in New Tab"sv, url, navigation);
-    add_menu_action(*menu, "Open Image"sv, on_view(view_id, [navigation](RemoteView& view) {
+    add_open_in_new_tab_action(*menu, view_id, "画像を新しいタブで開く"sv, url, navigation);
+    add_menu_action(*menu, "画像を開く"sv, on_view(view_id, [navigation](RemoteView& view) {
         view.load(navigation);
     }));
     menu->addSeparator();
     menu->addAction(copy_image_action);
-    add_copy_url_action(*menu, "Copy Image Address"sv, url);
-    add_menu_action(*menu, "Save Image As…"sv, on_view(view_id, [url, image_mime_type = request.image_mime_type](RemoteView& view) {
+    add_copy_url_action(*menu, "画像のアドレスをコピー"sv, url);
+    add_menu_action(*menu, "名前を付けて画像を保存…"sv, on_view(view_id, [url, image_mime_type = request.image_mime_type](RemoteView& view) {
         view.download_url(url, RemoteView::PromptForPath::Yes, image_mime_type);
     }));
     add_inspect_element_action(*menu, view_id, request);
@@ -317,20 +317,20 @@ static QMenu& create_media_context_menu(WebContentView& view, ContextMenuRequest
         };
     };
 
-    auto* menu = new QMenu("Media Context Menu", &view);
+    auto* menu = new QMenu("メディアのコンテキストメニュー", &view);
     if (media.is_playing)
-        add_menu_action(*menu, "Pause"sv, send(ContextMenuMediaAction::TogglePlay));
+        add_menu_action(*menu, "一時停止"sv, send(ContextMenuMediaAction::TogglePlay));
     else
-        add_menu_action(*menu, "Play"sv, send(ContextMenuMediaAction::TogglePlay));
+        add_menu_action(*menu, "再生"sv, send(ContextMenuMediaAction::TogglePlay));
     if (media.is_muted)
-        add_menu_action(*menu, "Unmute"sv, send(ContextMenuMediaAction::ToggleMute));
+        add_menu_action(*menu, "ミュート解除"sv, send(ContextMenuMediaAction::ToggleMute));
     else
-        add_menu_action(*menu, "Mute"sv, send(ContextMenuMediaAction::ToggleMute));
+        add_menu_action(*menu, "ミュート"sv, send(ContextMenuMediaAction::ToggleMute));
     if (media.has_user_agent_controls)
-        add_menu_action(*menu, "Hide Controls"sv, send(ContextMenuMediaAction::ToggleControls));
+        add_menu_action(*menu, "コントロールを非表示"sv, send(ContextMenuMediaAction::ToggleControls));
     else
-        add_menu_action(*menu, "Show Controls"sv, send(ContextMenuMediaAction::ToggleControls));
-    auto* loop_action = add_checkable_menu_action(*menu, "Loop"sv, [toggle_loop = send(ContextMenuMediaAction::ToggleLoop)](bool) { toggle_loop(); });
+        add_menu_action(*menu, "コントロールを表示"sv, send(ContextMenuMediaAction::ToggleControls));
+    auto* loop_action = add_checkable_menu_action(*menu, "ループ再生"sv, [toggle_loop = send(ContextMenuMediaAction::ToggleLoop)](bool) { toggle_loop(); });
     loop_action->setChecked(media.is_looping);
     if (media.playback_rate.has_value()) {
         auto set_playback_rate = [view_id] {
@@ -345,29 +345,29 @@ static QMenu& create_media_context_menu(WebContentView& view, ContextMenuRequest
 #endif
     }
     if (media.is_video && Application::settings().config_variable_as_bool(WebView::ConfigVariableID::ShowAdvancedDebugMenu)) {
-        auto* statistics_action = add_checkable_menu_action(*menu, "Statistics"sv, [toggle_statistics = send(ContextMenuMediaAction::ToggleStatistics)](bool) { toggle_statistics(); });
+        auto* statistics_action = add_checkable_menu_action(*menu, "統計情報"sv, [toggle_statistics = send(ContextMenuMediaAction::ToggleStatistics)](bool) { toggle_statistics(); });
         statistics_action->setChecked(media.is_showing_statistics);
     }
     menu->addSeparator();
     if (media.is_picture_in_picture)
-        add_menu_action(*menu, "Exit Picture in Picture"sv, send(ContextMenuMediaAction::TogglePictureInPicture));
+        add_menu_action(*menu, "ピクチャーインピクチャーを終了"sv, send(ContextMenuMediaAction::TogglePictureInPicture));
     else if (media.can_enter_picture_in_picture)
-        add_menu_action(*menu, "Picture in Picture"sv, send(ContextMenuMediaAction::TogglePictureInPicture));
+        add_menu_action(*menu, "ピクチャーインピクチャー"sv, send(ContextMenuMediaAction::TogglePictureInPicture));
     if (media.is_video && media.is_fullscreen)
-        add_menu_action(*menu, "Exit Full Screen"sv, send(ContextMenuMediaAction::ToggleFullscreen));
+        add_menu_action(*menu, "全画面表示を終了"sv, send(ContextMenuMediaAction::ToggleFullscreen));
     else if (media.is_video)
-        add_menu_action(*menu, "Full Screen"sv, send(ContextMenuMediaAction::ToggleFullscreen));
+        add_menu_action(*menu, "全画面表示"sv, send(ContextMenuMediaAction::ToggleFullscreen));
     menu->addSeparator();
     if (media.media_url.has_value()) {
         auto url = *media.media_url;
         // NB: The page controls the media URL, so it's opened only as a navigation from the page.
         if (request.navigation.has_value()) {
-            add_open_in_new_tab_action(*menu, view_id, media.is_video ? "Open Video in New Tab"sv : "Open Audio in New Tab"sv, url, request.navigation);
-            add_menu_action(*menu, media.is_video ? "Open Video"sv : "Open Audio"sv, on_view(view_id, [navigation = *request.navigation](RemoteView& view) {
+            add_open_in_new_tab_action(*menu, view_id, media.is_video ? "動画を新しいタブで開く"sv : "音声を新しいタブで開く"sv, url, request.navigation);
+            add_menu_action(*menu, media.is_video ? "動画を開く"sv : "音声を開く"sv, on_view(view_id, [navigation = *request.navigation](RemoteView& view) {
                 view.load(navigation);
             }));
         }
-        add_copy_url_action(*menu, media.is_video ? "Copy Video Address"sv : "Copy Audio Address"sv, url);
+        add_copy_url_action(*menu, media.is_video ? "動画のアドレスをコピー"sv : "音声のアドレスをコピー"sv, url);
     }
     add_inspect_element_action(*menu, view_id, request);
     return *menu;

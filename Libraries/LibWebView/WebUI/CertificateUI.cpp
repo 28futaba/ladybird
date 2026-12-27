@@ -43,20 +43,20 @@ static JsonArray certificate_error_reasons(BrowsingSession::CertificateException
 
     JsonArray reasons;
     if (has_flag(certificate.errors, SelfSigned))
-        reasons.must_append("It is self-signed, or its chain ends at a self-signed root that Ladybird doesn't trust."sv);
+        reasons.must_append("自己署名証明書であるか、証明書チェーンの末尾が Ladybird の信頼していない自己署名ルート証明書になっています。"sv);
     if (has_flag(certificate.errors, UnknownIssuer))
-        reasons.must_append("It comes from an issuer that Ladybird doesn't know or doesn't trust."sv);
+        reasons.must_append("Ladybird が認識していない、または信頼していない発行者によって発行されています。"sv);
     if (has_flag(certificate.errors, Expired))
-        reasons.must_append("It has expired. If the date and time of this computer are wrong, correct them instead."sv);
+        reasons.must_append("有効期限が切れています。このコンピューターの日時が正しくない場合は、まず日時を修正してください。"sv);
     if (has_flag(certificate.errors, NotYetValid))
-        reasons.must_append("It isn't valid yet. If the date and time of this computer are wrong, correct them instead."sv);
+        reasons.must_append("まだ有効期間になっていません。このコンピューターの日時が正しくない場合は、まず日時を修正してください。"sv);
     if (has_flag(certificate.errors, NameMismatch))
-        reasons.must_append(MUST(String::formatted("It was issued for another site, not for {}.", certificate.host)));
+        reasons.must_append(MUST(String::formatted("この証明書は {} ではなく、別のサイト向けに発行されています。", certificate.host)));
     if (has_flag(certificate.errors, Other)) {
         if (certificate.error_details.is_empty())
-            reasons.must_append("It failed verification."sv);
+            reasons.must_append("証明書の検証に失敗しました。"sv);
         else
-            reasons.must_append(MUST(String::formatted("It failed verification: {}.", certificate.error_details)));
+            reasons.must_append(MUST(String::formatted("証明書の検証に失敗しました: {}。", certificate.error_details)));
     }
     return reasons;
 }

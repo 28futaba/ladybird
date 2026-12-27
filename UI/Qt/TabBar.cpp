@@ -3511,7 +3511,7 @@ TabWidget::TabWidget(WebView::IsPrivate is_private, QWidget* parent)
     m_notification_bar_column_layout->setSpacing(0);
     m_notification_bar_column_layout->setContentsMargins(0, 0, 0, 0);
     if (Application::browser_options().disable_sandbox == WebView::DisableSandbox::Yes)
-        show_notification_bar(NotificationBarSlot::SandboxOff, "The sandbox is off. Websites are less isolated from your computer.");
+        show_notification_bar(NotificationBarSlot::SandboxOff, "サンドボックスが無効です。ウェブサイトとコンピューターの分離レベルが低下しています。");
     update_cpu_painting_bar();
 
     m_ladybird_button = new LadybirdButton(is_private, this);
@@ -3530,7 +3530,7 @@ TabWidget::TabWidget(WebView::IsPrivate is_private, QWidget* parent)
     m_all_tabs_button->setAutoRaise(true);
     m_all_tabs_button->setIconSize(QSize(16, 16));
     m_all_tabs_button->setFocusPolicy(Qt::NoFocus);
-    m_all_tabs_button->setToolTip(qformatted("All Tabs  {}", Application::the().search_tabs_action()->shortcut().toString(QKeySequence::NativeText)));
+    m_all_tabs_button->setToolTip(qformatted("すべてのタブ  {}", Application::the().search_tabs_action()->shortcut().toString(QKeySequence::NativeText)));
     // The button stays pressed while the list is open.
     m_all_tabs_button->setCheckable(true);
     QObject::connect(m_all_tabs_button, &QToolButton::clicked, this, [this] {
@@ -3545,8 +3545,8 @@ TabWidget::TabWidget(WebView::IsPrivate is_private, QWidget* parent)
     m_bookmarks_menu_button->setAutoRaise(true);
     m_bookmarks_menu_button->setIconSize({ 16, 16 });
     m_bookmarks_menu_button->setFocusPolicy(Qt::NoFocus);
-    m_bookmarks_menu_button->setToolTip("Bookmarks");
-    m_bookmarks_menu_button->setAccessibleName("Bookmarks");
+    m_bookmarks_menu_button->setToolTip("ブックマーク");
+    m_bookmarks_menu_button->setAccessibleName("ブックマーク");
     m_bookmarks_menu_button->setCheckable(true);
     m_bookmarks_menu = &Application::bookmarks().create_menu(*m_bookmarks_menu_button);
     QObject::connect(m_bookmarks_menu_button, &QToolButton::clicked, this, [this] {
@@ -3926,7 +3926,7 @@ void TabWidget::set_new_tab_action(QAction* action)
     if (!action)
         return;
 
-    m_new_tab_button->setToolTip(qformatted("New Tab  {}", action->shortcut().toString(QKeySequence::NativeText)));
+    m_new_tab_button->setToolTip(qformatted("新しいタブ  {}", action->shortcut().toString(QKeySequence::NativeText)));
     connect(m_new_tab_button, &QToolButton::clicked, action, &QAction::trigger);
 }
 
@@ -3986,13 +3986,13 @@ void TabWidget::update_cpu_painting_bar()
         return;
 
     Vector<NotificationBar::Button> buttons;
-    buttons.append({ "Report a bug", [this] {
+    buttons.append({ "バグを報告", [this] {
                         auto* browser_window = qobject_cast<BrowserWindow*>(window());
                         if (!browser_window)
                             return;
                         browser_window->new_tab_from_url(Application::the().new_bug_report_url(), Web::HTML::ActivateTab::Yes, BrowserWindow::TabLocation::after_current_tab());
                     } });
-    show_notification_bar(NotificationBarSlot::CpuPainting, "Pages are painted on the CPU, which can be slow.", AK::move(buttons), [] {
+    show_notification_bar(NotificationBarSlot::CpuPainting, "ページは CPU で描画されているため、動作が遅くなる場合があります。", AK::move(buttons), [] {
         Application::the().dismiss_cpu_painting_bar();
     });
 }
@@ -5063,14 +5063,14 @@ static QString time_since_closed(AK::Duration duration)
 {
     auto minutes = duration.to_seconds() / 60;
     if (minutes < 1)
-        return QStringLiteral("Just now");
+        return QStringLiteral("たった今");
     if (minutes < 60)
-        return qformatted("{} min ago", minutes);
+        return qformatted("{} 分前", minutes);
     auto hours = minutes / 60;
     if (hours < 24)
-        return hours == 1 ? QStringLiteral("1 hour ago") : qformatted("{} hours ago", hours);
+        return qformatted("{} 時間前", hours);
     auto days = hours / 24;
-    return days == 1 ? QStringLiteral("Yesterday") : qformatted("{} days ago", days);
+    return days == 1 ? QStringLiteral("昨日") : qformatted("{} 日前", days);
 }
 
 void TabWidget::update_toolbar_button_visibility()
@@ -5188,7 +5188,7 @@ void TabWidget::update_all_tabs_entries()
             auto entry = browser_window->history_entry_for_url(unit.active_url);
             auto title = entry.has_value() && entry->title.has_value() && !entry->title->is_empty() ? qstring_from_ak_string(*entry->title) : qstring_from_ak_string(unit.active_url.serialize());
             if (unit.was_window)
-                title = unit.tab_count == 1 ? QStringLiteral("Window with 1 tab") : qformatted("Window with {} tabs", unit.tab_count);
+                title = qformatted("{} 個のタブがあるウィンドウ", unit.tab_count);
             closed_entries.append({
                 .icon = entry.has_value() && entry->favicon_png.has_value() ? favicon_from_png(entry->favicon_png->bytes(), TAB_ICON_SIZE) : QIcon {},
                 .title = AK::move(title),
@@ -5942,7 +5942,7 @@ void TabWidget::update_vertical_tabs_toggle_text()
 {
     if (!m_vertical_tabs_toggle_button)
         return;
-    auto text = m_vertical_tabs_toggle_shows_expanded ? QStringLiteral("Hide Sidebar") : QStringLiteral("Show Sidebar");
+    auto text = m_vertical_tabs_toggle_shows_expanded ? QStringLiteral("サイドバーを隠す") : QStringLiteral("サイドバーを表示");
     m_vertical_tabs_toggle_button->setText(text);
     m_vertical_tabs_toggle_button->setToolTip(text);
 }
@@ -6052,7 +6052,7 @@ void TabWidget::update_window_button_icons()
         auto is_maximized = window()->isMaximized();
         m_minimize_window_button->setIcon(create_chrome_icon(ChromeIcon::WindowMinimize, Theme::chrome_palette(*this)));
         m_maximize_window_button->setIcon(create_chrome_icon(is_maximized ? ChromeIcon::WindowRestore : ChromeIcon::WindowMaximize, Theme::chrome_palette(*this)));
-        m_maximize_window_button->setToolTip(is_maximized ? "Restore" : "Maximize");
+        m_maximize_window_button->setToolTip(is_maximized ? "元に戻す" : "最大化");
         m_close_window_button->setIcon(create_chrome_icon(ChromeIcon::WindowClose, Theme::chrome_palette(*this)));
     }
 
@@ -6261,13 +6261,13 @@ TabCaptureIndicator::TabCaptureIndicator(Device device, QWidget* parent)
     switch (device) {
     case Device::Microphone:
         setObjectName("LadybirdTabMicrophone");
-        setToolTip("Using your microphone");
-        setAccessibleName("Using your microphone");
+        setToolTip("マイクを使用中");
+        setAccessibleName("マイクを使用中");
         break;
     case Device::Camera:
         setObjectName("LadybirdTabCamera");
-        setToolTip("Using your camera");
-        setAccessibleName("Using your camera");
+        setToolTip("カメラを使用中");
+        setAccessibleName("カメラを使用中");
         break;
     }
     setFocusPolicy(Qt::NoFocus);

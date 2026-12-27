@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
     <head>
-        <title>Crash Reports</title>
+        <title>クラッシュレポート</title>
         <link rel="icon" type="image/svg+xml" href="resource://icons/16x16/page-crashes.svg" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/ladybird.css" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/about-pages/webui.css" />
@@ -310,20 +310,34 @@
                 font-size: 11px;
                 white-space: pre-wrap;
             }
+
+            .unofficial-notice {
+                margin: 0 0 16px 0;
+                padding: 12px 14px;
+                border-left: 3px solid var(--warning);
+                border-radius: 8px;
+                background-color: var(--tile);
+                color: var(--body);
+                font-size: 12px;
+                line-height: 1.5;
+            }
         </style>
     </head>
     <body>
         <header>
-            <h1>Crash reports</h1>
+            <h1>クラッシュレポート</h1>
             <span id="count"></span>
             <div id="actions">
-                <button id="delete-all" class="secondary-button">Delete all</button>
-                <button id="send-all" class="primary-button">Send all</button>
+                <button id="delete-all" class="secondary-button">すべて削除</button>
+                <button id="send-all" class="primary-button">すべて送信</button>
             </div>
         </header>
+        <p class="unofficial-notice" role="note">
+            ご注意: これは非公式日本語化ビルド（作成: 28futaba）です。Ladybird の公式開発チーム（アップストリーム）へクラッシュレポートやバグ報告を送信することは原則としてお控えください。
+        </p>
         <div id="reports"></div>
-        <div id="empty" class="hidden">No crash reports waiting</div>
-        <a id="settings" href="about:settings#feedback">Crash report settings</a>
+        <div id="empty" class="hidden">送信待ちのクラッシュレポートはありません</div>
+        <a id="settings" href="about:settings#feedback">クラッシュレポートの設定</a>
 
         <template id="report-template">
             <section class="report">
@@ -336,27 +350,27 @@
                         <span class="report-when"></span>
                     </button>
                     <span class="report-status"></span>
-                    <button class="quiet-button report-delete">Delete</button>
-                    <button class="quiet-button report-send">Send</button>
+                    <button class="quiet-button report-delete">削除</button>
+                    <button class="quiet-button report-send">送信</button>
                 </div>
                 <div class="report-details">
                     <label class="report-note">
-                        What were you doing? (optional)
+                        発生時に何をしていたか（任意）
                         <textarea maxlength="4096"></textarea>
                     </label>
                     <div class="report-websites hidden">
-                        <span class="report-websites-title">Include website addresses</span>
+                        <span class="report-websites-title">ウェブサイトのアドレスを含める</span>
                         <div class="report-website-list"></div>
                     </div>
                     <p class="report-text-note hidden"></p>
                     <pre class="report-text hidden"></pre>
                     <div class="report-footer">
                         <span class="report-included">
-                            Crash details, Ladybird version and the kind of system it runs on.
-                            <button class="report-show">Show report</button>
+                            クラッシュの詳細、Ladybird のバージョン、および実行環境の情報が含まれます。
+                            <button class="report-show">レポートを表示</button>
                         </span>
-                        <button class="quiet-button report-delete">Delete</button>
-                        <button class="secondary-button report-send">Send</button>
+                        <button class="quiet-button report-delete">削除</button>
+                        <button class="secondary-button report-send">送信</button>
                     </div>
                 </div>
             </section>
@@ -380,10 +394,6 @@
             const hour = 60 * minute;
             const day = 24 * hour;
 
-            function plural(count, noun) {
-                return `${count} ${noun}${count === 1 ? "" : "s"}`;
-            }
-
             function startOfDay(date) {
                 return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
             }
@@ -396,21 +406,21 @@
                 const age = now - then;
                 const daysAgo = Math.round((startOfDay(now) - startOfDay(then)) / day);
 
-                if (age < minute) return "Just now";
-                if (age < hour) return `${plural(Math.floor(age / minute), "minute")} ago`;
-                if (daysAgo === 0) return `${plural(Math.floor(age / hour), "hour")} ago`;
+                if (age < minute) return "たった今";
+                if (age < hour) return `${Math.floor(age / minute)}分前`;
+                if (daysAgo === 0) return `${Math.floor(age / hour)}時間前`;
                 if (daysAgo === 1) {
-                    const time = then.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-                    return `Yesterday, ${time}`;
+                    const time = then.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false });
+                    return `昨日 ${time}`;
                 }
-                return `${daysAgo} days ago`;
+                return `${daysAgo}日前`;
             }
 
             function describeGroup(group) {
                 const when = describeTime(group.lastCrashedAt);
                 if (group.names.length === 1) return when;
-                if (!when) return `${group.names.length} times`;
-                return `${group.names.length} times · last ${when.charAt(0).toLowerCase()}${when.slice(1)}`;
+                if (!when) return `${group.names.length}回`;
+                return `${group.names.length}回 · 最終発生: ${when}`;
             }
 
             function tickedWebsites(card) {
@@ -427,7 +437,7 @@
                 input.value = website;
                 label.append(input);
 
-                if (isOnlyWebsite) label.append("Include website address");
+                if (isOnlyWebsite) label.append("ウェブサイトのアドレスを含める");
 
                 const address = document.createElement("span");
                 address.className = "report-website-address";
@@ -501,7 +511,7 @@
                         ladybird.sendMessage("showReport", group().names[0]);
                     } else {
                         reportText.classList.add("hidden");
-                        showButton.textContent = "Show report";
+                        showButton.textContent = "レポートを表示";
                         updateCard(card, group());
                     }
                 });
@@ -516,11 +526,11 @@
                 // Only the latest report of a group is shown, so say what stands behind it.
                 const reportTextNote = card.querySelector(".report-text-note");
                 const reportIsHidden = card.querySelector(".report-text").classList.contains("hidden");
-                reportTextNote.textContent = `Showing the latest of ${group.names.length}. The others are the same crash.`;
+                reportTextNote.textContent = `全 ${group.names.length} 件のうち最新のレポートを表示しています。その他は同じクラッシュです。`;
                 reportTextNote.classList.toggle("hidden", reportIsHidden || group.names.length === 1);
 
                 const status = card.querySelector(".report-status");
-                status.textContent = group.isSending ? "Sending…" : group.couldNotSend ? "Couldn’t send" : "";
+                status.textContent = group.isSending ? "送信中…" : group.couldNotSend ? "送信できませんでした" : "";
                 status.classList.toggle("failed", !group.isSending && group.couldNotSend);
 
                 card.querySelectorAll(".report-delete, .report-send").forEach(button => {
@@ -557,7 +567,7 @@
 
                 const reportCount = groups.reduce((count, group) => count + group.names.length, 0);
                 const allSending = groups.every(group => group.isSending);
-                countElement.textContent = reportCount > 0 ? `${reportCount} not sent` : "";
+                countElement.textContent = reportCount > 0 ? `未送信 ${reportCount} 件` : "";
                 actionsElement.classList.toggle("hidden", reportCount === 0);
                 emptyElement.classList.toggle("hidden", reportCount > 0);
                 deleteAllButton.disabled = allSending;
@@ -593,7 +603,7 @@
                     const reportText = card.querySelector(".report-text");
                     reportText.textContent = text;
                     reportText.classList.remove("hidden");
-                    card.querySelector(".report-show").textContent = "Hide report";
+                    card.querySelector(".report-show").textContent = "レポートを隠す";
                     updateCard(card, group);
                 }
             });

@@ -62,7 +62,7 @@ FindInPageWidget::FindInPageWidget(Tab* tab, WebContentView* content_view)
     , m_content_view(content_view)
 {
     setObjectName("LadybirdFindInPageBar");
-    setAccessibleName("Find in page");
+    setAccessibleName("ページ内を検索");
 #if defined(AK_OS_MACOS)
     setAttribute(Qt::WA_DontCreateNativeAncestors);
     setAttribute(Qt::WA_NativeWindow);
@@ -94,8 +94,8 @@ FindInPageWidget::FindInPageWidget(Tab* tab, WebContentView* content_view)
     m_find_text = new NativeTextEditingLineEdit(field);
     m_find_text->setObjectName("LadybirdFindInPageText");
     m_find_text->setFocusPolicy(Qt::FocusPolicy::StrongFocus);
-    m_find_text->setPlaceholderText("Find in page");
-    m_find_text->setAccessibleName("Find in page");
+    m_find_text->setPlaceholderText("ページ内を検索");
+    m_find_text->setAccessibleName("ページ内を検索");
     connect(m_find_text, &QLineEdit::textChanged, this, &FindInPageWidget::find_text_changed);
     field_layout->addWidget(m_find_text, 1);
 
@@ -118,17 +118,17 @@ FindInPageWidget::FindInPageWidget(Tab* tab, WebContentView* content_view)
         return button;
     };
 
-    m_previous_button = make_button("Previous match");
+    m_previous_button = make_button("前の一致");
     connect(m_previous_button, &QPushButton::clicked, this, [this] {
         m_content_view->find_in_page_previous_match();
     });
 
-    m_next_button = make_button("Next match");
+    m_next_button = make_button("次の一致");
     connect(m_next_button, &QPushButton::clicked, this, [this] {
         m_content_view->find_in_page_next_match();
     });
 
-    m_match_case = make_button("Match case");
+    m_match_case = make_button("大文字と小文字を区別");
     m_match_case->setText("Aa");
     m_match_case->setCheckable(true);
     connect(m_match_case, &QPushButton::toggled, this, [this] {
@@ -139,7 +139,7 @@ FindInPageWidget::FindInPageWidget(Tab* tab, WebContentView* content_view)
     separator->setObjectName("LadybirdFindInPageSeparator");
     separator->setFixedSize(1, 16);
 
-    m_exit_button = make_button("Close find");
+    m_exit_button = make_button("検索を閉じる");
     m_exit_button->setIconSize({ 12, 12 });
     connect(m_exit_button, &QPushButton::clicked, this, [this] {
         close_bar();
@@ -323,9 +323,9 @@ void FindInPageWidget::update_result_label(size_t current_match_index, Optional<
     if (total_match_count.has_value()) {
         set_has_no_matches(total_match_count.value() == 0);
 
-        auto label_text = "No matches"_string;
+        auto label_text = "一致なし"_string;
         if (total_match_count.value() > 0)
-            label_text = MUST(String::formatted("{} of {}", current_match_index + 1, total_match_count.value()));
+            label_text = MUST(String::formatted("{}/{}", current_match_index + 1, total_match_count.value()));
 
         m_result_label->setText(qstring_from_ak_string(label_text));
         m_result_label->setVisible(true);

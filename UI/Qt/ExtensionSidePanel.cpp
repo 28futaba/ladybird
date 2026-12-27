@@ -67,7 +67,7 @@ ExtensionSidePanel::ExtensionSidePanel(BrowserWindow& window, Optional<u64> hub_
     m_close_button->setAutoRaise(true);
     m_close_button->setIconSize(QSize(HEADER_ICON_SIZE, HEADER_ICON_SIZE));
     m_close_button->setFocusPolicy(Qt::NoFocus);
-    m_close_button->setToolTip("Close");
+    m_close_button->setToolTip("閉じる");
     connect(m_close_button, &QToolButton::clicked, this, [this] {
         m_window.close_extension_side_panel(*this);
     });

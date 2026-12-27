@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
     <head>
         <meta charset="UTF-8" />
         <meta name="color-scheme" content="light dark" />
-        <title>Licenses</title>
+        <title>ライセンス</title>
         <link rel="icon" type="image/svg+xml" href="resource://icons/16x16/page-licenses.svg" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/ladybird.css" />
         <style>
@@ -29,8 +29,8 @@
         </style>
     </head>
     <body>
-        <h1>Licenses</h1>
-        <pre id="licenses">Loading…</pre>
+        <h1>ライセンス</h1>
+        <pre id="licenses">読み込み中…</pre>
         <script type="module">
             const LICENSES_URL = "resource://ladybird/LICENSES.txt";
 
@@ -50,7 +50,7 @@
             try {
                 licenses.textContent = await loadLicenses();
             } catch {
-                licenses.textContent = "The licenses could not be loaded.";
+                licenses.textContent = "ライセンス情報を読み込めませんでした。";
             }
         </script>
     </body>

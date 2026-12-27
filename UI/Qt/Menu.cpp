@@ -343,7 +343,7 @@ MenuZoomRow::MenuZoomRow(QMenu& menu, QAction& zoom_out, QAction& reset_zoom, QA
     auto* layout = new QHBoxLayout(row);
     layout->setContentsMargins(10, 3, 10, 3);
     layout->setSpacing(2);
-    layout->addWidget(new QLabel("Zoom", row), 1);
+    layout->addWidget(new QLabel("ズーム", row), 1);
 
     auto add_button = [&](char const* object_name, QString const& tooltip, QAction& action) {
         auto* button = new QPushButton(row);
@@ -355,13 +355,13 @@ MenuZoomRow::MenuZoomRow(QMenu& menu, QAction& zoom_out, QAction& reset_zoom, QA
         layout->addWidget(button);
         return button;
     };
-    m_zoom_out = add_button("LadybirdMenuZoomButton", "Zoom Out", zoom_out);
-    auto* level = add_button("LadybirdMenuZoomLevel", "Reset Zoom", reset_zoom);
+    m_zoom_out = add_button("LadybirdMenuZoomButton", "縮小", zoom_out);
+    auto* level = add_button("LadybirdMenuZoomLevel", "ズームをリセット", reset_zoom);
     // NB: The level is drawn in figures of one width, so it doesn't shift as it changes.
     auto level_font = level->font();
     level_font.setFeature(QFont::Tag("tnum"), 1);
     level->setFont(level_font);
-    m_zoom_in = add_button("LadybirdMenuZoomButton", "Zoom In", zoom_in);
+    m_zoom_in = add_button("LadybirdMenuZoomButton", "拡大", zoom_in);
 
     auto update_level = [&zoom_level, level] {
         // The address bar hides its zoom action at the default level and keeps its last text.
@@ -441,7 +441,7 @@ public:
 
     QSlider& slider() { return *m_slider; }
 
-    static QString title() { return QStringLiteral("Speed"); }
+    static QString title() { return QStringLiteral("再生速度"); }
 
     void set_speed_text(double playback_speed)
     {

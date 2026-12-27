@@ -19,6 +19,25 @@ z_vcpkg_apply_patches(
     PATCHES 0001-ladybird-embed.patch
 )
 
+# Restore the l10n resource link removed by the embed patch and set Japanese defaults so PDF.js loads ja/viewer.ftl.
+file(READ "${SOURCE_PATH}/web/viewer.html" VIEWER_HTML)
+string(REPLACE
+    "<html dir=\"ltr\" mozdisallowselectionprint>"
+    "<html lang=\"ja\" dir=\"ltr\" mozdisallowselectionprint>"
+    VIEWER_HTML "${VIEWER_HTML}"
+)
+string(REPLACE
+    "<title>PDF.js viewer</title>"
+    "<title>PDF ビューアー</title>"
+    VIEWER_HTML "${VIEWER_HTML}"
+)
+string(REPLACE
+    "<script src=\"pdfjs-ladybird-storage.mjs\" type=\"module\"></script>"
+    "<link rel=\"resource\" type=\"application/l10n\" href=\"locale/locale.json\" />\n<script src=\"pdfjs-ladybird-storage.mjs\" type=\"module\"></script>"
+    VIEWER_HTML "${VIEWER_HTML}"
+)
+file(WRITE "${SOURCE_PATH}/web/viewer.html" "${VIEWER_HTML}")
+
 # build/: pdf.mjs, pdf.worker.mjs, pdf.renderer.mjs, pdf.sandbox.mjs (no .map files)
 file(GLOB BUILD_MJS "${SOURCE_PATH}/build/*.mjs")
 file(INSTALL ${BUILD_MJS} DESTINATION "${CURRENT_PACKAGES_DIR}/share/pdfjs/build")
@@ -39,11 +58,13 @@ file(INSTALL "${SOURCE_PATH}/web/images/"
 file(INSTALL "${SOURCE_PATH}/web/wasm/"
      DESTINATION "${CURRENT_PACKAGES_DIR}/share/pdfjs/web/wasm")
 
-# web/locale/: en-US only with a minimal locale.json
+# web/locale/: Japanese primary locale and en-US fallback
 file(INSTALL "${SOURCE_PATH}/web/locale/en-US/"
      DESTINATION "${CURRENT_PACKAGES_DIR}/share/pdfjs/web/locale/en-US")
+file(INSTALL "${SOURCE_PATH}/web/locale/ja/"
+     DESTINATION "${CURRENT_PACKAGES_DIR}/share/pdfjs/web/locale/ja")
 file(WRITE "${CURRENT_PACKAGES_DIR}/share/pdfjs/web/locale/locale.json"
-    "{\"en-us\":\"en-US/viewer.ftl\"}")
+    "{\"ja\":\"ja/viewer.ftl\",\"en-us\":\"ja/viewer.ftl\"}")
 
 set(VCPKG_POLICY_EMPTY_PACKAGE enabled)
 

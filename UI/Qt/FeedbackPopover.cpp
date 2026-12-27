@@ -77,7 +77,7 @@ static QVBoxLayout* create_row_text(QPushButton& row, QString const& title)
 FeedbackPopover::FeedbackPopover(QWidget* parent)
     : Popover(parent)
 {
-    setAccessibleName("Send feedback");
+    setAccessibleName("フィードバックを送信");
     card().setObjectName("LadybirdFeedbackPopover");
     card().setFixedWidth(POPOVER_WIDTH);
 
@@ -85,8 +85,8 @@ FeedbackPopover::FeedbackPopover(QWidget* parent)
     layout->setContentsMargins(6, 6, 6, 6);
     layout->setSpacing(0);
 
-    m_report_site_row = create_row(card(), "Report a problem with this site", ROW_WITH_DETAIL_HEIGHT);
-    auto* report_site_text = create_row_text(*m_report_site_row, "Report a problem with this site");
+    m_report_site_row = create_row(card(), "このサイトの問題を報告", ROW_WITH_DETAIL_HEIGHT);
+    auto* report_site_text = create_row_text(*m_report_site_row, "このサイトの問題を報告");
     m_host_label = create_detail_label({}, *m_report_site_row);
     report_site_text->addWidget(m_host_label);
     QObject::connect(m_report_site_row, &QPushButton::clicked, this, [this] {
@@ -96,9 +96,9 @@ FeedbackPopover::FeedbackPopover(QWidget* parent)
     });
     layout->addWidget(m_report_site_row);
 
-    auto* report_bug_row = create_row(card(), "Report a bug on GitHub", ROW_WITH_DETAIL_HEIGHT);
-    auto* report_bug_text = create_row_text(*report_bug_row, "Report a bug");
-    report_bug_text->addWidget(create_detail_label("On GitHub", *report_bug_row));
+    auto* report_bug_row = create_row(card(), "GitHub でバグを報告", ROW_WITH_DETAIL_HEIGHT);
+    auto* report_bug_text = create_row_text(*report_bug_row, "バグを報告");
+    report_bug_text->addWidget(create_detail_label("GitHub で開く", *report_bug_row));
     m_external_link_icon = create_row_icon(*report_bug_row, EXTERNAL_LINK_ICON_SIZE);
     report_bug_row->layout()->addWidget(m_external_link_icon);
     QObject::connect(report_bug_row, &QPushButton::clicked, this, [this] {
@@ -122,8 +122,8 @@ FeedbackPopover::FeedbackPopover(QWidget* parent)
     section_layout->addLayout(separator_row);
 
     // NB: The Feedback button's dot sits right before the count, which keeps the row's title in line with the others.
-    auto* crash_reports_row = create_row(*m_crash_reports_section, "Crash reports", ROW_HEIGHT);
-    create_row_text(*crash_reports_row, "Crash reports");
+    auto* crash_reports_row = create_row(*m_crash_reports_section, "クラッシュレポート", ROW_HEIGHT);
+    create_row_text(*crash_reports_row, "クラッシュレポート");
     auto* count_layout = new QHBoxLayout;
     count_layout->setContentsMargins(0, 0, 0, 0);
     count_layout->setSpacing(CRASH_REPORTS_DOT_GAP);
@@ -141,6 +141,12 @@ FeedbackPopover::FeedbackPopover(QWidget* parent)
     });
     section_layout->addWidget(crash_reports_row);
     layout->addWidget(m_crash_reports_section);
+
+    auto* unofficial_note = new QLabel("※ 28futaba による非公式日本語版ビルドのため、公式 Ladybird チームへの報告はお控えください。", &card());
+    unofficial_note->setObjectName("LadybirdFeedbackDetail");
+    unofficial_note->setWordWrap(true);
+    unofficial_note->setContentsMargins(10, 6, 10, 4);
+    layout->addWidget(unofficial_note);
 }
 
 void FeedbackPopover::update_chrome_style(QPalette const& palette)
@@ -173,7 +179,7 @@ void FeedbackPopover::set_reportable_host(QString const& host)
 
 void FeedbackPopover::set_crash_report_count(size_t count)
 {
-    m_crash_reports_count->setText(QString("%1 to review").arg(count));
+    m_crash_reports_count->setText(QString("未確認 %1 件").arg(count));
     m_crash_reports_section->setVisible(count > 0);
 }
 

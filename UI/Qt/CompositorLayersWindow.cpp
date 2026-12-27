@@ -132,7 +132,7 @@ QString nodes_of_layer_with_elements(Compositing::CompositorLayerDescription con
     QStringList lines;
     for (auto const& node : layer.nodes) {
         auto element = qstring_from_ak_string(node.element);
-        lines.append(QString("%1: %2").arg(name_of_node(node), element.isEmpty() ? "no live element" : element));
+        lines.append(QString("%1: %2").arg(name_of_node(node), element.isEmpty() ? "対応する要素なし" : element));
     }
     return lines.join('\n');
 }
@@ -140,8 +140,8 @@ QString nodes_of_layer_with_elements(Compositing::CompositorLayerDescription con
 QString whether_window_server_shows_layer(Compositing::CompositorLayerDescription const& layer)
 {
     if (!layer.why_window_server_does_not_show_it.has_value())
-        return "Yes";
-    return QString("No: %1").arg(qstring_from_ak_string(*layer.why_window_server_does_not_show_it));
+        return "はい";
+    return QString("いいえ: %1").arg(qstring_from_ak_string(*layer.why_window_server_does_not_show_it));
 }
 
 bool note_mentions_node(QString const& note, QString const& name_of_node)
@@ -155,19 +155,19 @@ CompositorLayersWindow::CompositorLayersWindow(Source source)
     : QDialog(nullptr, Qt::Tool)
     , m_source(AK::move(source))
 {
-    setWindowTitle("Compositor Layers");
+    setWindowTitle("コンポジターレイヤー");
     resize(1240, 560);
 
-    m_pick_button = new QPushButton("Pick on Page", this);
+    m_pick_button = new QPushButton("ページ上で選択", this);
     m_pick_button->setCheckable(true);
-    m_pick_button->setToolTip("Click a layer on the page to select it: the smallest layer shown under the pointer. Escape cancels.");
-    m_show_only_selected_button = new QPushButton("Show Only Selected", this);
-    m_show_only_selected_button->setToolTip("Uncheck every layer but the selected ones.");
+    m_pick_button->setToolTip("ページ上のレイヤーをクリックして選択します（ポインター下の最小の表示レイヤー）。Esc キーでキャンセルします。");
+    m_show_only_selected_button = new QPushButton("選択項目のみ表示", this);
+    m_show_only_selected_button->setToolTip("選択したレイヤー以外のチェックをすべて外します。");
     m_show_only_selected_button->setEnabled(false);
-    m_show_all_button = new QPushButton("Show All", this);
-    m_show_all_button->setToolTip("Check every layer.");
-    m_reset_button = new QPushButton("Reset Raster Counts", this);
-    m_reset_button->setToolTip("Count the tiles rastered from now on.");
+    m_show_all_button = new QPushButton("すべて表示", this);
+    m_show_all_button->setToolTip("すべてのレイヤーにチェックを入れます。");
+    m_reset_button = new QPushButton("ラスター化回数をリセット", this);
+    m_reset_button->setToolTip("この時点からラスター化されたタイル数をカウントします。");
     auto* buttons = new QHBoxLayout;
     buttons->addWidget(m_pick_button);
     buttons->addWidget(m_show_only_selected_button);
@@ -183,7 +183,7 @@ CompositorLayersWindow::CompositorLayersWindow(Source source)
     m_layer_tree->setStyle(style_of_layer_tree);
 #endif
     m_layer_tree->setColumnCount(7);
-    m_layer_tree->setHeaderLabels({ "#", "Layer", "Raster Space", "Elements", "Holds", "Shown by Window Server", "Rastered" });
+    m_layer_tree->setHeaderLabels({ "#", "レイヤー", "ラスター空間", "要素", "内容", "ウィンドウサーバー表示", "ラスター化" });
     m_layer_tree->setRootIsDecorated(false);
     m_layer_tree->setUniformRowHeights(true);
     // Each selected layer shows its tiles over the page.
@@ -462,7 +462,7 @@ void CompositorLayersWindow::refresh()
 
     m_shown_description = AK::move(description);
     if (!m_shown_description.has_value()) {
-        m_summary_of_last_frame->setText("The active tab has presented no frame since the layers were shown.");
+        m_summary_of_last_frame->setText("レイヤー一覧を表示してから、アクティブなタブはフレームを描画していません。");
         m_summary_since_reset->clear();
         m_tile_highlight_legend->clear();
     } else {
@@ -473,7 +473,7 @@ void CompositorLayersWindow::refresh()
             auto color = QColor::fromRgb(highlight.rgb).name();
             tile_highlight_legend_entries.append(QString("<span style=\"color: %1\">&#9632;</span> %2").arg(color, qstring_from_ak_string(highlight.raster_cause).toHtmlEscaped()));
         }
-        m_tile_highlight_legend->setText("Tiles rastered are highlighted by why: " + tile_highlight_legend_entries.join("&nbsp;&nbsp; "));
+        m_tile_highlight_legend->setText("ラスター化されたタイルの強調表示（理由別）: " + tile_highlight_legend_entries.join("&nbsp;&nbsp; "));
     }
 
     // The row of a layer that left the stack went with the selection.
@@ -497,30 +497,30 @@ void CompositorLayersWindow::show_details_of_selected_layer()
     auto const* item = current_item && current_item->isSelected() ? current_item : (selected_items.isEmpty() ? nullptr : selected_items.first());
     auto const* layer = item ? shown_layer_with_id(item->data(Number, LayerIDRole).toULongLong()) : nullptr;
     if (!layer) {
-        lines.append("Select layers, or pick one on the page, to see their tiles and the elements that made them. Cmd-click or Shift-click selects more than one.");
+        lines.append("レイヤーを選択するかページ上でピックすると、タイルと生成元の要素を確認できます。Cmd/Ctrl+クリックまたは Shift+クリックで複数選択できます。");
         if (!notes.isEmpty()) {
             lines.append(QString {});
             lines.append(notes);
         }
     } else {
         if (selected_items.size() > 1)
-            lines.append(QString("%1 layers selected; this one was clicked last:").arg(selected_items.size()));
+            lines.append(QString("%1 個のレイヤーを選択中（最後にクリックしたレイヤー）:").arg(selected_items.size()));
         lines.append(QString("%1 %2").arg(number_of_layer(*layer), qstring_from_ak_string(layer->name)));
-        lines.append("Raster space: " + qstring_from_ak_string(layer->raster_space));
+        lines.append("ラスター空間: " + qstring_from_ak_string(layer->raster_space));
         if (!layer->nodes.is_empty()) {
-            lines.append("Nodes its name or raster space mentions:");
+            lines.append("名前またはラスター空間で参照されているノード:");
             for (auto const& line : nodes_of_layer_with_elements(*layer).split('\n'))
                 lines.append("  " + line);
         }
-        lines.append("Holds: " + qstring_from_ak_string(layer->details));
-        lines.append("Shown by the window server: " + whether_window_server_shows_layer(*layer));
+        lines.append("内容: " + qstring_from_ak_string(layer->details));
+        lines.append("ウィンドウサーバーによる表示: " + whether_window_server_shows_layer(*layer));
         auto raster_causes = qstring_from_ak_string(layer->raster_causes_since_reset);
-        lines.append(QString("Tiles rastered since reset: %1%2").arg(layer->tiles_rastered_since_reset).arg(raster_causes.isEmpty() ? QString {} : QString(" (%1)").arg(raster_causes)));
+        lines.append(QString("リセット後にラスター化されたタイル数: %1%2").arg(layer->tiles_rastered_since_reset).arg(raster_causes.isEmpty() ? QString {} : QString(" (%1)").arg(raster_causes)));
         auto rect = layer->visible_rect_in_viewport;
         if (rect.is_empty())
-            lines.append("Not shown in the viewport");
+            lines.append("ビューポート内に表示されていません");
         else
-            lines.append(QString("Shown at %1,%2 %3x%4 in device pixels").arg(rect.x()).arg(rect.y()).arg(rect.width()).arg(rect.height()));
+            lines.append(QString("表示位置: %1,%2（%3x%4 デバイスピクセル）").arg(rect.x()).arg(rect.y()).arg(rect.width()).arg(rect.height()));
         QStringList notes_of_layer;
         for (auto const& note : notes) {
             auto mentions_node_of_layer = any_of(layer->nodes, [&](auto const& node) { return note_mentions_node(note, name_of_node(node)); });
@@ -528,7 +528,7 @@ void CompositorLayersWindow::show_details_of_selected_layer()
                 notes_of_layer.append("  " + note);
         }
         if (!notes_of_layer.isEmpty()) {
-            lines.append("Notes of its nodes:");
+            lines.append("ノードに関する注記:");
             lines.append(notes_of_layer);
         }
     }

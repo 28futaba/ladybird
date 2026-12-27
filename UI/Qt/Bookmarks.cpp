@@ -79,7 +79,7 @@ QList<QKeySequence> Bookmarks::shortcuts()
 
 void Bookmarks::create_actions()
 {
-    m_manage_bookmarks_action = create_action(m_action_owner, "Manage Bookmarks"sv, []() {
+    m_manage_bookmarks_action = create_action(m_action_owner, "ブックマークを管理"sv, []() {
         Application::the().activate_or_open_tab_with_url(URL::about_bookmarks());
     });
     m_manage_bookmarks_action->setShortcut(manage_bookmarks_shortcut);
@@ -98,23 +98,23 @@ void Bookmarks::create_actions()
         return action;
     };
 
-    m_show_bookmarks_bar_always_action = add_show_bookmarks_bar_option("Always"sv, WebView::ShowBookmarksBar::Always);
-    m_show_bookmarks_bar_never_action = add_show_bookmarks_bar_option("Never"sv, WebView::ShowBookmarksBar::Never);
-    m_show_bookmarks_bar_on_hover_action = add_show_bookmarks_bar_option("Only When Hovering the Navigation Toolbar"sv, WebView::ShowBookmarksBar::OnHover);
-    m_show_bookmarks_bar_on_new_tab_page_action = add_show_bookmarks_bar_option("Only on the New Tab Page"sv, WebView::ShowBookmarksBar::OnNewTabPage);
+    m_show_bookmarks_bar_always_action = add_show_bookmarks_bar_option("常に表示"sv, WebView::ShowBookmarksBar::Always);
+    m_show_bookmarks_bar_never_action = add_show_bookmarks_bar_option("表示しない"sv, WebView::ShowBookmarksBar::Never);
+    m_show_bookmarks_bar_on_hover_action = add_show_bookmarks_bar_option("ナビゲーションツールバーにカーソルを合わせたときのみ"sv, WebView::ShowBookmarksBar::OnHover);
+    m_show_bookmarks_bar_on_new_tab_page_action = add_show_bookmarks_bar_option("新しいタブページでのみ表示"sv, WebView::ShowBookmarksBar::OnNewTabPage);
 
-    m_toggle_bookmark_action = create_action(m_action_owner, "Toggle Bookmark"sv, []() {
+    m_toggle_bookmark_action = create_action(m_action_owner, "ブックマークを切り替え"sv, []() {
         Application::the().show_bookmark_popover();
     });
     m_toggle_bookmark_action->setShortcut(toggle_bookmark_shortcut);
     update_toggle_bookmark_action();
 
-    m_bookmark_all_tabs_action = create_action(m_action_owner, "Bookmark All Tabs…"sv, [this]() {
+    m_bookmark_all_tabs_action = create_action(m_action_owner, "すべてのタブをブックマーク…"sv, [this]() {
         auto bookmarks = Application::the().bookmarks_for_all_tabs_in_active_window();
         if (bookmarks.is_empty())
             return;
 
-        auto default_title = MUST(UnixDateTime::now().to_string("Saved Tabs %Y-%m-%d"sv));
+        auto default_title = MUST(UnixDateTime::now().to_string("保存したタブ %Y-%m-%d"sv));
         Application::the().display_add_bookmark_folder_dialog(default_title)->when_resolved([this, bookmarks = move(bookmarks)](Application::BookmarkDialogResult result) mutable {
             auto& folder = result.data.get<BookmarkItem::Folder>();
             auto folder_id = m_store.add_folder(move(folder.title), result.target_folder_id);
@@ -125,7 +125,7 @@ void Bookmarks::create_actions()
     });
     m_bookmark_all_tabs_action->setShortcut(bookmark_all_tabs_shortcut);
 
-    m_toggle_bookmark_bar_action = create_action(m_action_owner, "Show Bookmarks Bar"sv, [this]() {
+    m_toggle_bookmark_bar_action = create_action(m_action_owner, "ブックマークバーを表示"sv, [this]() {
         if (Application::settings().appearance().show_bookmarks_bar == WebView::ShowBookmarksBar::Always)
             m_show_bookmarks_bar_never_action->trigger();
         else
@@ -141,7 +141,7 @@ void Bookmarks::create_actions()
 
 void Bookmarks::add_show_bookmarks_bar_menu(QMenu& parent)
 {
-    auto* menu = parent.addMenu("Show Bookmarks Bar");
+    auto* menu = parent.addMenu("ブックマークバーを表示");
     menu->addAction(m_show_bookmarks_bar_always_action);
     menu->addAction(m_show_bookmarks_bar_never_action);
     menu->addAction(m_show_bookmarks_bar_on_hover_action);
@@ -156,7 +156,7 @@ void Bookmarks::add_show_bookmarks_bar_menu(QMenu& parent)
 
 QMenu& Bookmarks::create_menu(QWidget& parent)
 {
-    auto* menu = ChromeStyle::create_width_limited_menu("&Bookmarks", parent);
+    auto* menu = ChromeStyle::create_width_limited_menu("ブックマーク(&B)", parent);
     menu->addAction(m_manage_bookmarks_action);
     add_show_bookmarks_bar_menu(*menu);
     menu->addSeparator();
@@ -243,21 +243,21 @@ QMenu& Bookmarks::create_context_menu(QWidget& parent, ContextMenuType type, Str
 
     switch (type) {
     case ContextMenuType::Bar:
-        menu->setTitle("Bookmarks Bar Context Menu");
-        add_menu_action(*menu, "Add Bookmark…"sv, move(add_bookmark));
-        add_menu_action(*menu, "New Folder…"sv, move(add_folder));
+        menu->setTitle("ブックマークバーのコンテキストメニュー");
+        add_menu_action(*menu, "ブックマークを追加…"sv, move(add_bookmark));
+        add_menu_action(*menu, "新しいフォルダー…"sv, move(add_folder));
         break;
 
     case ContextMenuType::Bookmark: {
-        menu->setTitle("Bookmark Context Menu");
+        menu->setTitle("ブックマークのコンテキストメニュー");
 
-        add_menu_action(*menu, "Open in New Tab"sv, [this, id]() { open_in_new_tab(id, Web::HTML::ActivateTab::Yes); });
+        add_menu_action(*menu, "新しいタブで開く"sv, [this, id]() { open_in_new_tab(id, Web::HTML::ActivateTab::Yes); });
         if (auto* tab = Application::the().active_tab(); !tab || tab->view().is_private() == WebView::IsPrivate::No) {
-            add_menu_action(*menu, "Open in New Window"sv, [this, id]() { open_url_in_new_window(id, WebView::IsPrivate::No); });
+            add_menu_action(*menu, "新しいウィンドウで開く"sv, [this, id]() { open_url_in_new_window(id, WebView::IsPrivate::No); });
         }
-        add_menu_action(*menu, "Open in Private Window"sv, [this, id]() { open_url_in_new_window(id, WebView::IsPrivate::Yes); });
+        add_menu_action(*menu, "プライベートウィンドウで開く"sv, [this, id]() { open_url_in_new_window(id, WebView::IsPrivate::Yes); });
         menu->addSeparator();
-        add_menu_action(*menu, "Edit…"sv, [this, id, parent_folder_id]() {
+        add_menu_action(*menu, "編集…"sv, [this, id, parent_folder_id]() {
             auto current_bookmark = m_store.find_item_by_id(id);
             if (!current_bookmark.has_value() || !current_bookmark->is_bookmark())
                 return;
@@ -277,23 +277,23 @@ QMenu& Bookmarks::create_context_menu(QWidget& parent, ContextMenuType type, Str
                     m_store.move_item(id, result.target_folder_id, NumericLimits<size_t>::max());
             });
         });
-        add_menu_action(*menu, "Copy Link"sv, [this, id]() {
+        add_menu_action(*menu, "リンクをコピー"sv, [this, id]() {
             auto bookmark = m_store.find_item_by_id(id);
             if (!bookmark.has_value() || !bookmark->is_bookmark())
                 return;
             Application::the().set_clipboard_text(MUST(String::from_byte_string(WebView::url_text_to_copy(bookmark->bookmark().url))));
         });
-        add_menu_action(*menu, "Delete"sv, [this, id]() { m_store.remove_item(id); });
+        add_menu_action(*menu, "削除"sv, [this, id]() { m_store.remove_item(id); });
         menu->addSeparator();
-        add_menu_action(*menu, "New Folder…"sv, move(add_folder));
+        add_menu_action(*menu, "新しいフォルダー…"sv, move(add_folder));
         break;
     }
 
     case ContextMenuType::Folder:
-        menu->setTitle("Bookmark Folder Context Menu");
-        add_menu_action(*menu, "Open All in Tabs"sv, [this, id]() { open_folder_in_new_tabs(id); });
+        menu->setTitle("ブックマークフォルダーのコンテキストメニュー");
+        add_menu_action(*menu, "すべてをタブで開く"sv, [this, id]() { open_folder_in_new_tabs(id); });
         menu->addSeparator();
-        add_menu_action(*menu, "Edit Folder…"sv, [this, id, parent_folder_id]() {
+        add_menu_action(*menu, "フォルダーを編集…"sv, [this, id, parent_folder_id]() {
             auto current_folder = m_store.find_item_by_id(id);
             if (!current_folder.has_value() || !current_folder->is_folder())
                 return;
@@ -304,10 +304,10 @@ QMenu& Bookmarks::create_context_menu(QWidget& parent, ContextMenuType type, Str
                     m_store.move_item(id, result.target_folder_id, NumericLimits<size_t>::max());
             });
         });
-        add_menu_action(*menu, "Delete Folder"sv, [this, id]() { m_store.remove_item(id); });
+        add_menu_action(*menu, "フォルダーを削除"sv, [this, id]() { m_store.remove_item(id); });
         menu->addSeparator();
-        add_menu_action(*menu, "Add Bookmark…"sv, move(add_bookmark));
-        add_menu_action(*menu, "New Folder…"sv, move(add_folder));
+        add_menu_action(*menu, "ブックマークを追加…"sv, move(add_bookmark));
+        add_menu_action(*menu, "新しいフォルダー…"sv, move(add_folder));
         break;
     }
 
@@ -319,15 +319,15 @@ QMenu& Bookmarks::create_context_menu(QWidget& parent, ContextMenuType type, Str
 QMenu& Bookmarks::create_context_menu_for_items(QWidget& parent, ReadonlySpan<String> ids, Function<void()> on_move, Function<void()> on_delete)
 {
     auto* menu = new QMenu(&parent);
-    menu->setTitle("Bookmark Selection Context Menu");
+    menu->setTitle("選択したブックマークのコンテキストメニュー");
 
     if (auto urls = urls_to_open(ids); !urls.is_empty()) {
-        add_menu_action(*menu, MUST(String::formatted("Open All in Tabs ({})", urls.size())), [this, ids = Vector<String> { ids }]() { open_urls_in_new_tabs(urls_to_open(ids)); });
+        add_menu_action(*menu, MUST(String::formatted("すべてをタブで開く ({})", urls.size())), [this, ids = Vector<String> { ids }]() { open_urls_in_new_tabs(urls_to_open(ids)); });
         menu->addSeparator();
     }
 
-    add_menu_action(*menu, "Move to Folder…"sv, move(on_move));
-    add_menu_action(*menu, "Delete"sv, move(on_delete));
+    add_menu_action(*menu, "フォルダーに移動…"sv, move(on_move));
+    add_menu_action(*menu, "削除"sv, move(on_delete));
     return *menu;
 }
 
@@ -366,7 +366,7 @@ QMenu& Bookmarks::create_folder_menu(QWidget& parent, BookmarkItem const& item, 
 {
     auto const& folder = item.folder();
 
-    auto title = bookmark_menu_title(folder.title.value_or("(no title)"_string));
+    auto title = bookmark_menu_title(folder.title.value_or("(無題)"_string));
     auto* menu = ChromeStyle::create_width_limited_menu(qstring_from_ak_string(title), parent);
     size_t bookmark_count = 0;
 
@@ -380,11 +380,11 @@ QMenu& Bookmarks::create_folder_menu(QWidget& parent, BookmarkItem const& item, 
     }
 
     if (folder.children.is_empty())
-        add_menu_action(*menu, "(Empty)"sv)->setEnabled(false);
+        add_menu_action(*menu, "(空)"sv)->setEnabled(false);
 
     if (bookmark_count > 0) {
         menu->addSeparator();
-        add_menu_action(*menu, MUST(String::formatted("Open All in Tabs ({})", bookmark_count)), [this, folder_id = item.id] {
+        add_menu_action(*menu, MUST(String::formatted("すべてをタブで開く ({})", bookmark_count)), [this, folder_id = item.id] {
             open_folder_in_new_tabs(folder_id);
         });
     }
@@ -467,7 +467,7 @@ void Bookmarks::update_toggle_bookmark_action()
     auto* tab = Application::the().active_tab();
     auto is_bookmarked = tab && m_store.is_bookmarked(tab->view().url());
 
-    m_toggle_bookmark_action->setText(is_bookmarked ? QStringLiteral("Remove Bookmark") : QStringLiteral("Add Bookmark"));
+    m_toggle_bookmark_action->setText(is_bookmarked ? QStringLiteral("ブックマークを削除") : QStringLiteral("ブックマークを追加"));
 }
 
 void Bookmarks::open_url(URL::URL const& url) const

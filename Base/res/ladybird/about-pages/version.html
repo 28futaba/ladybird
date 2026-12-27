@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
     <head>
         <meta charset="UTF-8" />
         <meta name="color-scheme" content="light dark" />
-        <title>About Ladybird</title>
+        <title>Ladybird について</title>
         <link rel="icon" type="image/svg+xml" href="resource://icons/16x16/page-info.svg" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/ladybird.css" />
         <style>
@@ -101,10 +101,24 @@
                 color: var(--muted);
             }
 
+            .unofficial-notice {
+                width: 100%;
+                max-width: 460px;
+                margin-top: 20px;
+                padding: 12px 14px;
+                box-sizing: border-box;
+                border-left: 3px solid var(--warning);
+                border-radius: 8px;
+                background: var(--tile);
+                color: var(--text);
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
             .details {
                 width: 100%;
                 max-width: 460px;
-                margin-top: 30px;
+                margin-top: 16px;
                 padding: 14px 16px 14px 18px;
                 box-sizing: border-box;
                 border-radius: 8px;
@@ -121,7 +135,7 @@
             .details dl {
                 flex: 1;
                 display: grid;
-                grid-template-columns: 96px minmax(0, 1fr);
+                grid-template-columns: 116px minmax(0, 1fr);
                 row-gap: 8px;
                 font-size: 13px;
                 line-height: 1.4;
@@ -137,6 +151,7 @@
 
             .links {
                 display: flex;
+                flex-wrap: wrap;
                 gap: 16px;
                 margin-top: 14px;
                 padding-top: 12px;
@@ -166,6 +181,7 @@
                 color: var(--text);
                 background: var(--control);
                 cursor: pointer;
+                white-space: nowrap;
             }
 
             .copy:hover {
@@ -185,7 +201,7 @@
     <body>
         <div class="logomark" id="logomark">
             <canvas class="glow" aria-hidden="true"></canvas>
-            <svg viewBox="0 0 168 137" role="img" aria-label="Ladybird logomark">
+            <svg viewBox="0 0 168 137" role="img" aria-label="Ladybird ロゴマーク">
                 <defs>
                     <mask
                         class="reveal"
@@ -713,15 +729,18 @@
             <h1 id="browser-name">Ladybird</h1>
             <span class="badge" id="release-stage" hidden></span>
         </div>
-        <p class="tagline">A truly independent web browser.</p>
+        <p class="tagline">真に独立したウェブブラウザ。</p>
+        <div class="unofficial-notice" role="note">
+            <strong>非公式日本語化ビルド（作成: 28futaba）</strong>— Ladybird Browser Initiative の公式リリースではありません。
+        </div>
         <div class="details">
             <div class="summary">
                 <dl>
-                    <dt>Version</dt>
+                    <dt>バージョン</dt>
                     <dd id="browser-version"></dd>
-                    <dt>Built</dt>
+                    <dt>ビルド</dt>
                     <dd id="browser-commit"></dd>
-                    <dt>Platform</dt>
+                    <dt>プラットフォーム</dt>
                     <dd id="platform"></dd>
                 </dl>
                 <button class="copy" id="copy" type="button">
@@ -735,13 +754,13 @@
                     >
                         <path d="M5.5 5.5h7v8h-7zM3.5 10.5v-8h7" />
                     </svg>
-                    Copy
+                    コピー
                 </button>
             </div>
             <div class="links">
-                <a href="https://ladybird.org/privacy/" target="_blank">Privacy Policy</a>
-                <a href="https://ladybird.org/trademark/" target="_blank">Trademark Policy</a>
-                <a href="about:licenses" target="_blank">Licenses</a>
+                <a href="https://ladybird.org/privacy/" target="_blank">プライバシーポリシー</a>
+                <a href="https://ladybird.org/trademark/" target="_blank">商標ポリシー</a>
+                <a href="about:licenses" target="_blank">ライセンス</a>
             </div>
         </div>
         <script type="module">
@@ -749,17 +768,18 @@
             let detailsText = "";
 
             function renderVersionInfo(versionInfo) {
-                document.title = `About ${versionInfo.productName}`;
+                document.title = `${versionInfo.productName} について`;
                 document.querySelector("#browser-name").innerText = versionInfo.browserName;
-                document.querySelector("#release-stage").innerText = versionInfo.releaseStage || "Development";
+                document.querySelector("#release-stage").innerText = versionInfo.releaseStage || "開発版";
                 document.querySelector("#release-stage").hidden = false;
                 document.querySelector("#browser-version").innerText = versionInfo.browserVersion;
-                document.querySelector("#browser-commit").innerText = `from ${versionInfo.browserCommit.slice(0, 10)}`;
+                document.querySelector("#browser-commit").innerText = `コミット ${versionInfo.browserCommit.slice(0, 10)}`;
                 document.querySelector("#platform").innerText = `${versionInfo.platformName}, ${versionInfo.arch}`;
 
                 // What is copied includes the details a bug report needs beyond what the page shows.
                 detailsText = [
                     `${versionInfo.productName} ${versionInfo.browserVersion} (${versionInfo.browserCommit})`,
+                    "Build: Unofficial Japanese localization build by 28futaba (not an official Ladybird Browser Initiative release)",
                     `Platform: ${versionInfo.platformName}, ${versionInfo.arch}`,
                     `User agent: ${navigator.userAgent}`,
                     `Command line: ${versionInfo.commandLine}`,

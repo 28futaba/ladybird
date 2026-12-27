@@ -47,20 +47,20 @@ RemoteView::RemoteView(QWidget& widget, Optional<u64> view_id, Hub::View::Initia
         m_initial_state_to_open_view_with = move(initial_state);
     }
 
-    m_navigate_back_action = create_action(m_action_owner, "Back"sv, [this] {
+    m_navigate_back_action = create_action(m_action_owner, "戻る"sv, [this] {
         traverse_the_history_by_delta(-1);
     });
-    m_navigate_forward_action = create_action(m_action_owner, "Forward"sv, [this] {
+    m_navigate_forward_action = create_action(m_action_owner, "進む"sv, [this] {
         traverse_the_history_by_delta(+1);
     });
     set_shortcut_hint(*m_navigate_back_action, *Application::the().navigate_back_action());
     set_shortcut_hint(*m_navigate_forward_action, *Application::the().navigate_forward_action());
-    m_toggle_bookmark_action = create_action(m_action_owner, "Toggle Bookmark"sv);
+    m_toggle_bookmark_action = create_action(m_action_owner, "ブックマークを切り替え"sv);
     m_reset_zoom_action = create_action(m_action_owner, "100%"sv, [this] {
         reset_zoom();
     });
-    m_reset_zoom_action->setToolTip(QStringLiteral("Reset zoom level"));
-    m_copy_link_to_highlight_action = create_action(m_action_owner, "Copy Link to Highlight"sv, [this] {
+    m_reset_zoom_action->setToolTip(QStringLiteral("ズームをリセット"));
+    m_copy_link_to_highlight_action = create_action(m_action_owner, "ハイライトへのリンクをコピー"sv, [this] {
         if (m_link_to_highlight.has_value())
             Application::the().set_clipboard_text(MUST(String::from_byte_string(WebView::url_text_to_copy(*m_link_to_highlight))));
     });
@@ -195,7 +195,7 @@ RemoteView::~RemoteView()
 void RemoteView::update_bookmark_action()
 {
     auto is_bookmarked = Application::bookmark_store().is_bookmarked(url());
-    auto tooltip = is_bookmarked ? QStringLiteral("Remove bookmark") : QStringLiteral("Bookmark this page");
+    auto tooltip = is_bookmarked ? QStringLiteral("ブックマークを削除") : QStringLiteral("このページをブックマーク");
     if (tooltip != m_toggle_bookmark_action->toolTip()) {
         m_toggle_bookmark_action->setToolTip(tooltip);
         update_bookmark_icon(is_bookmarked);
@@ -655,21 +655,21 @@ void RemoteView::did_finish_loading(URL::URL const& url)
         Application::history_store().update_favicon(url, *m_favicon_hash, m_favicon_is_root);
 }
 
-// The browser's own strings are English, so languages are named in English.
+// The browser's own strings are Japanese, so languages are named in Japanese.
 static String language_display_name(StringView language)
 {
     auto primary_language = WebView::primary_language_subtag(language);
-    if (auto name = Unicode::language_display_name("en"sv, primary_language, Unicode::LanguageDisplay::Standard); name.has_value())
+    if (auto name = Unicode::language_display_name("ja"sv, primary_language, Unicode::LanguageDisplay::Standard); name.has_value())
         return name->to_utf8();
     return MUST(String::from_utf8(primary_language));
 }
 
 void RemoteView::create_translation_actions()
 {
-    m_translate_action = create_action(m_action_owner, "Translate"sv);
+    m_translate_action = create_action(m_action_owner, "翻訳"sv);
 
     for (size_t index = 0; index < WebView::PageTranslation::MAXIMUM_OFFERED_LANGUAGES; ++index) {
-        auto translate_to_action = create_action(m_action_owner, "Translate"sv, [this, index] {
+        auto translate_to_action = create_action(m_action_owner, "翻訳"sv, [this, index] {
             if (index < m_state.translation_targets.size() && !m_state.translation_targets[index].needs_download)
                 HubConnection::the().async_view_translate_to(view_id(), m_state.translation_targets[index].language);
             // NB: The check mark shows the language the page is in, which activating an action doesn't change by itself.
@@ -679,24 +679,24 @@ void RemoteView::create_translation_actions()
         translate_to_action->setVisible(false);
         m_translate_to_actions.append(translate_to_action);
 
-        auto download_languages_action = create_action(m_action_owner, "Download"sv, [this, index] {
+        auto download_languages_action = create_action(m_action_owner, "ダウンロード"sv, [this, index] {
             if (index < m_state.translation_targets.size())
                 HubConnection::the().async_view_download_translation_languages(view_id(), m_state.translation_targets[index].language);
         });
         download_languages_action->setVisible(false);
         m_download_languages_actions.append(download_languages_action);
     }
-    m_show_original_action = create_action(m_action_owner, "Show Original"sv, [this] {
+    m_show_original_action = create_action(m_action_owner, "原文を表示"sv, [this] {
         HubConnection::the().async_view_show_original(view_id());
     });
-    m_prefer_higher_quality_action = create_action(m_action_owner, "Use Higher-Quality Models"sv, [this] {
+    m_prefer_higher_quality_action = create_action(m_action_owner, "高品質モデルを使用"sv, [this] {
         HubConnection::the().async_view_prefer_higher_quality_translation(view_id(), !m_state.translation_prefers_higher_quality);
         // NB: The check mark shows the saved choice, which the Hub sends back with the view's state.
         update_view_actions();
     });
     m_prefer_higher_quality_action->setCheckable(true);
     m_prefer_higher_quality_action->setVisible(false);
-    m_edit_preferred_languages_action = create_action(m_action_owner, "Preferred Languages…"sv, [] {
+    m_edit_preferred_languages_action = create_action(m_action_owner, "優先言語…"sv, [] {
         auto url = URL::about_settings();
         url.set_fragment("editLanguages"sv);
         Application::the().activate_or_open_tab_with_url(url);
@@ -744,11 +744,11 @@ void RemoteView::update_translation_actions()
         Q_EMIT m_translate_action->changed();
     }
     if (m_state.is_translated)
-        m_translate_action->setToolTip(QStringLiteral("Showing translation"));
+        m_translate_action->setToolTip(QStringLiteral("翻訳を表示中"));
     else if (downloading)
-        m_translate_action->setToolTip(QStringLiteral("Downloading a language to translate this page"));
+        m_translate_action->setToolTip(QStringLiteral("このページを翻訳するための言語をダウンロード中"));
     else
-        m_translate_action->setToolTip(QStringLiteral("Translate this page"));
+        m_translate_action->setToolTip(QStringLiteral("このページを翻訳"));
 
     auto const& target_language = m_state.translation_target_language;
     for (size_t index = 0; index < m_translate_to_actions.size(); ++index) {
@@ -767,29 +767,29 @@ void RemoteView::update_translation_actions()
         String download_names;
         String download_target;
         if (target.languages_to_download.is_empty()) {
-            download_names = "Languages"_string;
-            download_target = MUST(String::formatted(" to {}", name));
+            download_names = MUST(String::from_utf8("言語データ"sv));
+            download_target = MUST(String::formatted("{}への", name));
         } else {
             Vector<String> names;
             for (auto const& language : target.languages_to_download)
                 names.append(language_display_name(language));
-            download_names = MUST(String::join(" and "sv, names));
+            download_names = MUST(String::join("・"sv, names));
             if (!any_of(target.languages_to_download, [&](auto const& language) { return WebView::is_same_language(language, target.language); }))
-                download_target = MUST(String::formatted(" to {}", name));
+                download_target = MUST(String::formatted("{}への", name));
         }
 
-        translate_to_action->setText(qformatted("Translate to {}", name));
+        translate_to_action->setText(qformatted("{}に翻訳", name));
         translate_to_action->setChecked(target_language.has_value() && WebView::is_same_language(*target_language, target.language));
         translate_to_action->setVisible(!target.needs_download);
 
         if (target.needs_download && target.downloading)
-            download_languages_action->setText(qformatted("Downloading {} to Translate{}…", download_names, download_target));
+            download_languages_action->setText(qformatted("{}翻訳のため{}をダウンロード中…", download_target, download_names));
         else if (target.needs_download)
-            download_languages_action->setText(qformatted("Download {} to Translate{}…", download_names, download_target));
+            download_languages_action->setText(qformatted("{}翻訳のため{}をダウンロード…", download_target, download_names));
         else if (target.downloading)
-            download_languages_action->setText(qformatted("Downloading {} for Faster Translation{}…", download_names, download_target));
+            download_languages_action->setText(qformatted("{}高速翻訳のため{}をダウンロード中…", download_target, download_names));
         else
-            download_languages_action->setText(qformatted("Download {} for Faster Translation{}…", download_names, download_target));
+            download_languages_action->setText(qformatted("{}高速翻訳のため{}をダウンロード…", download_target, download_names));
         download_languages_action->setEnabled(!target.downloading);
         download_languages_action->setVisible(target.needs_download || target.faster_after_download);
     }
@@ -799,7 +799,7 @@ void RemoteView::update_translation_actions()
     auto* translator = Application::the().translator();
     auto higher_quality_models_name = translator ? translator->higher_quality_models_name() : Optional<StringView> {};
     if (higher_quality_models_name.has_value())
-        m_prefer_higher_quality_action->setText(qformatted("Use {} (Slower)", *higher_quality_models_name));
+        m_prefer_higher_quality_action->setText(qformatted("{} を使用（低速）", *higher_quality_models_name));
     m_prefer_higher_quality_action->setChecked(m_state.translation_prefers_higher_quality);
     m_prefer_higher_quality_action->setVisible(higher_quality_models_name.has_value() && any_of(targets, [](auto const& target) { return target.higher_quality_available; }));
 }
@@ -908,11 +908,11 @@ void RemoteView::open_url_in_new_window(URL::URL const& url, WebView::IsPrivate 
 
 void RemoteView::load_navigation_error_page(StringView input)
 {
-    auto message = MUST(String::formatted("Failed to load \"{}\"", escape_html_entities(input)));
+    auto message = MUST(String::formatted("「{}」を読み込めませんでした", escape_html_entities(input)));
 
     StringBuilder builder;
     builder.appendff(WebView::ERROR_HTML_HEADER, ""sv, WebView::ERROR_SVG, message);
-    builder.append("<p>If you were trying to enter a search query, please enable search in <a href=\"about:settings#search\">settings</a>.</p>"sv);
+    builder.append("<p>検索語句を入力しようとした場合は、<a href=\"about:settings#search\">設定</a>で検索を有効にしてください。</p>"sv);
     builder.append(WebView::ERROR_HTML_FOOTER);
     load_html(builder.string_view());
 }
@@ -944,7 +944,7 @@ void RemoteView::open_external_url_with_handler(PendingExternalURL request, RefP
     auto launch = [weak_this = make_weak_ptr<RemoteView>()](WebView::ExternalURLHandler const& handler, URL::URL const& url) {
         handler.launch(url, [weak_this](bool success) {
             if (!success && weak_this)
-                Application::the().display_error_dialog("Unable to open external URL"sv);
+                Application::the().display_error_dialog("外部 URL を開けませんでした"sv);
         });
     };
 
@@ -953,7 +953,7 @@ void RemoteView::open_external_url_with_handler(PendingExternalURL request, RefP
         if (request.on_handler_unavailable)
             request.on_handler_unavailable();
         else if (!handler)
-            Application::the().display_error_dialog(MUST(String::formatted("No application is registered to open {}", request.url)));
+            Application::the().display_error_dialog(MUST(String::formatted("{} を開くアプリケーションが登録されていません", request.url)));
         return;
     }
 

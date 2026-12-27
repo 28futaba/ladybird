@@ -1705,7 +1705,7 @@ static constexpr int CRASH_SCREEN_ICON_SPACING = 16;
 
 static QString crash_screen_message()
 {
-    return WebContentView::tr("Something went wrong while showing this page. Your other tabs are fine.");
+    return WebContentView::tr("このページの表示中に問題が発生しました。他のタブには影響ありません。");
 }
 
 class CrashOverlayIcon final : public QWidget {
@@ -1892,7 +1892,7 @@ void WebContentView::set_crash_overlay_visible(bool visible)
         m_crash_overlay_message->setForegroundRole(QPalette::PlaceholderText);
         m_crash_overlay_message->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
-        m_crash_overlay_reload_button = new QPushButton(tr("Reload"), column);
+        m_crash_overlay_reload_button = new QPushButton(tr("再読み込み"), column);
         m_crash_overlay_reload_button->setStyleSheet(ChromeStyle::primary_button_style_sheet());
         // NB: The style sheet draws the button over all of its widget, so the layout must place the widget itself
         //     rather than the smaller native button inside it, or the column clips the button's edges.
@@ -1938,10 +1938,10 @@ void WebContentView::set_crash_overlay_visible(bool visible)
         m_crash_report_container->hide();
     m_crash_overlay_url->show();
     if (crash_overlay_is_for_memory_limit()) {
-        m_crash_overlay_title->setText(tr("This tab ran out of memory"));
-        m_crash_overlay_message->setText(tr("This page used too much memory, so it was stopped."));
+        m_crash_overlay_title->setText(tr("このタブのメモリが不足しました"));
+        m_crash_overlay_message->setText(tr("このページはメモリを使いすぎたため停止されました。"));
     } else {
-        m_crash_overlay_title->setText(tr("This tab crashed"));
+        m_crash_overlay_title->setText(tr("このタブがクラッシュしました"));
         m_crash_overlay_message->setText(crash_screen_message());
     }
     m_crash_overlay_reload_button->show();
@@ -2248,7 +2248,7 @@ void WebContentView::show_crash_report_review()
     if (!report_name.has_value())
         return;
 
-    m_crash_report_review = new CrashReportReviewWidget(tr("Reload page"), m_crash_report_container);
+    m_crash_report_review = new CrashReportReviewWidget(tr("ページを再読み込み"), m_crash_report_container);
     if (auto result = m_crash_report_review->open_report(*report_name, crash_report_website()); result.is_error()) {
         warnln("Could not open crash report {}: {}", *report_name, result.error());
         delete m_crash_report_review;
@@ -2271,7 +2271,7 @@ void WebContentView::show_crash_report_review()
     auto reload_button_had_focus = m_crash_overlay_reload_button->hasFocus();
     m_crash_overlay_reload_button->hide();
     m_crash_overlay_url->hide();
-    m_crash_overlay_message->setText(tr("This page crashed. You can send us a crash report to help fix it."));
+    m_crash_overlay_message->setText(tr("このページがクラッシュしました。問題の修正に役立つクラッシュレポートを送信できます。"));
     m_crash_report_container->layout()->addWidget(m_crash_report_review);
     m_crash_report_container->show();
     if (reload_button_had_focus)

@@ -42,7 +42,7 @@ function createEngineChoice(name, supportsSuggestions) {
 
     const label = document.createElement("span");
     label.className = "engine-name";
-    label.textContent = name || "None";
+    label.textContent = name || "なし";
 
     const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     check.setAttribute("class", "engine-check");
@@ -60,10 +60,11 @@ function updateSearchSuggestionsControl() {
     const engine = selectedEngine();
     const supportsSuggestions = engine?.dataset.supportsSuggestions === "true";
     searchSuggestionsEnabled.disabled = !supportsSuggestions;
-    if (!engine?.value) searchSuggestionsDescription.textContent = "Choose a search engine to use search suggestions.";
+    if (!engine?.value)
+        searchSuggestionsDescription.textContent = "検索候補を使用するには検索エンジンを選択してください。";
     else if (!supportsSuggestions)
-        searchSuggestionsDescription.textContent = `Search suggestions aren't available for ${engine.value}.`;
-    else searchSuggestionsDescription.textContent = `Sends what you type to ${engine.value}.`;
+        searchSuggestionsDescription.textContent = `${engine.value}では検索候補を利用できません。`;
+    else searchSuggestionsDescription.textContent = `入力した内容を${engine.value}に送信します。`;
 }
 
 function renderEngineSettings() {
@@ -105,7 +106,7 @@ function showSearchEngineSettings() {
     if (custom.length === 0) {
         const placeholder = document.createElement("div");
         placeholder.className = "dialog-list-item-placeholder";
-        placeholder.textContent = "No custom search engines added";
+        placeholder.textContent = "カスタム検索エンジンは追加されていません";
 
         searchList.appendChild(placeholder);
     }
@@ -127,7 +128,7 @@ function showSearchEngineSettings() {
         const remove = document.createElement("button");
         remove.className = "dialog-button";
         remove.innerHTML = "&times;";
-        remove.title = `Remove ${custom.name}`;
+        remove.title = `${custom.name}を削除`;
 
         remove.addEventListener("click", () => {
             ladybird.sendMessage("removeCustomSearchEngine", custom);

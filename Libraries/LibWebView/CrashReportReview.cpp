@@ -24,6 +24,49 @@ static ByteString sha256_hex(ReadonlyBytes bytes)
     return encode_hex(Crypto::Hash::digest(Crypto::Hash::HashKind::SHA256, bytes).bytes());
 }
 
+static StringView localized_field_label(StringView name)
+{
+    if (name == "Verification failed"sv)
+        return "検証の失敗"sv;
+    if (name == "Assertion failed"sv)
+        return "アサーションの失敗"sv;
+    if (name == "Rust panic"sv)
+        return "Rust パニック"sv;
+    if (name == "Exit code"sv)
+        return "終了コード"sv;
+    if (name == "Kernel release"sv)
+        return "カーネルリリース"sv;
+    if (name == "OS version"sv)
+        return "OS バージョン"sv;
+    if (name == "Distribution"sv)
+        return "ディストリビューション"sv;
+    if (name == "C library"sv)
+        return "C ライブラリ"sv;
+    if (name == "Install method"sv)
+        return "インストール方法"sv;
+    if (name == "Package target"sv)
+        return "パッケージターゲット"sv;
+    if (name == "Flatpak runtime"sv)
+        return "Flatpak ランタイム"sv;
+    if (name == "Container"sv)
+        return "コンテナ"sv;
+    if (name == "Virtual machine"sv)
+        return "仮想マシン"sv;
+    if (name == "Logical CPUs"sv)
+        return "論理 CPU 数"sv;
+    if (name == "Memory"sv)
+        return "メモリ"sv;
+    if (name == "Desktop"sv)
+        return "デスクトップ環境"sv;
+    if (name == "Session type"sv)
+        return "セッションの種類"sv;
+    if (name == "UI toolkit"sv)
+        return "UI ツールキット"sv;
+    if (name == "UI platform"sv)
+        return "UI プラットフォーム"sv;
+    return name;
+}
+
 CrashReportReview::CrashReportReview(CrashReportStore& store)
     : m_store(store)
 {
@@ -70,27 +113,27 @@ ErrorOr<CrashReportReview::Report> CrashReportReview::open(ByteString const& rep
     // Shown in local time.
     if (diagnostics.crashed_at.has_value()) {
         if (auto crashed_at = diagnostics.crashed_at->to_string("%Y-%m-%d %H:%M:%S"sv, UnixDateTime::LocalTime::Yes); !crashed_at.is_error())
-            add_field("Crash date"sv, crashed_at.value().bytes_as_string_view());
+            add_field("クラッシュ日時"sv, crashed_at.value().bytes_as_string_view());
     }
     for (auto header : CrashReportDiagnostics::failure_headers) {
         if (auto value = diagnostics.header(header); !value.is_empty()) {
-            add_field(header, value, true);
+            add_field(localized_field_label(header), value, true);
             break;
         }
     }
-    add_field("Termination signal"sv, signal("Termination signal"sv));
+    add_field("終了シグナル"sv, signal("Termination signal"sv));
     if (auto name = diagnostics.header("Termination exception"sv); !name.is_empty()) {
         auto code = diagnostics.header("Termination exception code"sv);
-        add_field("Termination exception"sv, code.is_empty() ? name : ByteString::formatted("{} ({})", name, code));
+        add_field("終了例外"sv, code.is_empty() ? name : ByteString::formatted("{} ({})", name, code));
     }
-    add_field("Ladybird version"sv, diagnostics.header("Version"sv), true);
-    add_field("Platform"sv, diagnostics.header("Platform"sv));
-    add_field("Process"sv, diagnostics.header("Process"sv));
-    add_field("Architecture"sv, diagnostics.header("Architecture"sv));
+    add_field("Ladybird のバージョン"sv, diagnostics.header("Version"sv), true);
+    add_field("プラットフォーム"sv, diagnostics.header("Platform"sv));
+    add_field("プロセス"sv, diagnostics.header("Process"sv));
+    add_field("アーキテクチャ"sv, diagnostics.header("Architecture"sv));
     for (auto const& field : reported_system_fields)
-        add_field(field.name, diagnostics.header(field.name));
-    add_field("Git commit"sv, diagnostics.header("Git commit"sv), true);
-    add_field("Sandbox"sv, diagnostics.header("Sandbox"sv));
+        add_field(localized_field_label(field.name), diagnostics.header(field.name));
+    add_field("Git コミット"sv, diagnostics.header("Git commit"sv), true);
+    add_field("サンドボックス"sv, diagnostics.header("Sandbox"sv));
 
     return report;
 }
@@ -118,16 +161,16 @@ Optional<String> CrashReportReview::website_from_url(URL::URL const& url)
 Optional<String> CrashReportReview::validate(StringView description, Optional<StringView> url)
 {
     if (description.length() > maximum_description_bytes)
-        return "This description is too long to include in a report."_string;
+        return "説明が長すぎるため、レポートに含めることができません。"_string;
     if (!url.has_value())
         return {};
     if (url->is_empty())
-        return "Enter a website URL or leave the option unchecked."_string;
+        return "ウェブサイトの URL を入力するか、このオプションのチェックを外してください。"_string;
     if (url->length() > maximum_url_bytes)
-        return "This website URL is too long to include in a report."_string;
+        return "ウェブサイトの URL が長すぎるため、レポートに含めることができません。"_string;
     if (!url->starts_with("http://"sv, CaseSensitivity::CaseInsensitive)
         && !url->starts_with("https://"sv, CaseSensitivity::CaseInsensitive))
-        return "Enter an http or https URL."_string;
+        return "http または https の URL を入力してください。"_string;
     return {};
 }
 

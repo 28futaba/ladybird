@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
     <head>
         <meta charset="UTF-8" />
         <meta name="color-scheme" content="light dark" />
-        <title>Extensions</title>
+        <title>拡張機能</title>
         <link rel="icon" type="image/svg+xml" href="resource://icons/16x16/page-extensions.svg" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/ladybird.css" />
         <link rel="stylesheet" type="text/css" href="resource://ladybird/about-pages/webui.css" />
@@ -78,16 +78,15 @@
     </head>
     <body>
         <header>
-            <h1>Extensions</h1>
-            <button id="install" class="primary-button">Install from file…</button>
+            <h1>拡張機能</h1>
+            <button id="install" class="primary-button">ファイルからインストール…</button>
         </header>
         <div class="card">
             <div id="extensions"></div>
-            <div id="empty" class="hidden">No extensions installed.</div>
+            <div id="empty" class="hidden">インストールされている拡張機能はありません。</div>
         </div>
         <p class="description">
-            Extensions run in private windows only if you allow it. Only install extensions from files that you trust:
-            an extension may read and change the pages it has access to.
+            拡張機能は、許可した場合にのみプライベートウィンドウで実行されます。信頼できるファイルからのみインストールしてください。拡張機能は、アクセス権限のあるページの内容を読み取ったり変更したりできる場合があります。
         </p>
 
         <template id="extension-template">
@@ -99,24 +98,24 @@
                     <div class="extension-private">
                         <label class="extension-enabled-label">
                             <input type="checkbox" class="extension-private-allowed" />
-                            Run in private windows
+                            プライベートウィンドウで実行を許可
                         </label>
                         <div class="extension-detail extension-private-detail">
-                            Allows the extension to see and change what you do in private windows.
+                            プライベートウィンドウでの操作をこの拡張機能が読み取ったり変更したりすることを許可します。
                         </div>
                     </div>
                     <details class="extension-permissions">
-                        <summary class="extension-permissions-summary">Permissions</summary>
+                        <summary class="extension-permissions-summary">権限</summary>
                     </details>
                 </div>
                 <div class="extension-controls">
                     <label class="extension-enabled-label">
                         <input type="checkbox" class="extension-enabled" />
-                        Enabled
+                        有効
                     </label>
-                    <button class="secondary-button extension-options">Options</button>
-                    <button class="secondary-button extension-review">Review…</button>
-                    <button class="secondary-button extension-remove">Remove</button>
+                    <button class="secondary-button extension-options">オプション</button>
+                    <button class="secondary-button extension-review">確認…</button>
+                    <button class="secondary-button extension-remove">削除</button>
                 </div>
             </section>
         </template>
@@ -134,17 +133,17 @@
             // What the user changed that only takes effect once the browser starts again. A browser that owns the profile
             // applies changes at once, so this is for one that does not, or for a change that such a browser made.
             function describeState(extension) {
-                if (extension.fromFolder) return "Loaded from a folder until Ladybird closes.";
-                if (extension.removalPending) return "Removed when Ladybird restarts.";
-                if (extension.removed) return "Couldn’t be removed. Try again.";
-                if (!extension.enabled && extension.loaded) return "Disabled when Ladybird restarts.";
-                if (extension.loaded && extension.updatePending) return "Updates when Ladybird restarts.";
+                if (extension.fromFolder) return "Ladybird を終了するまでフォルダーから読み込まれています。";
+                if (extension.removalPending) return "Ladybird の再起動時に削除されます。";
+                if (extension.removed) return "削除できませんでした。もう一度お試しください。";
+                if (!extension.enabled && extension.loaded) return "Ladybird の再起動時に無効になります。";
+                if (extension.loaded && extension.updatePending) return "Ladybird の再起動時に更新されます。";
                 if (extension.blocked && !extension.loaded)
-                    return "Unsigned extensions are blocked in Advanced settings.";
+                    return "詳細設定により、署名のない拡張機能はブロックされています。";
                 if (extension.enabled && !extension.loaded) {
                     if (extension.folderCopyLoaded && !extension.canReview)
-                        return "Not running. A copy loaded from a folder is in use.";
-                    return extension.loadError ?? "Not running.";
+                        return "実行されていません。フォルダーから読み込まれたコピーが使用されています。";
+                    return extension.loadError ?? "実行されていません。";
                 }
                 return "";
             }
@@ -194,13 +193,13 @@
                 });
                 if (!extension.permissions) {
                     const error = document.createElement("p");
-                    error.textContent = "Permissions unavailable.";
+                    error.textContent = "権限情報を取得できません。";
                     details.append(error);
                     return;
                 }
                 if (extension.permissions.length === 0) {
                     const none = document.createElement("p");
-                    none.textContent = "No permissions needed.";
+                    none.textContent = "必要な権限はありません。";
                     details.append(none);
                     return;
                 }
@@ -227,12 +226,12 @@
                     row.dataset.key = rowKey(extension);
                     row.querySelector(".extension-name").textContent = extension.name;
                     const detail = row.querySelector(".extension-detail");
-                    detail.textContent = `Version ${extension.version}`;
+                    detail.textContent = `バージョン ${extension.version}`;
                     // Old profiles may have multiple copies with the same name and version.
                     if (extension.canReview && extension.installTime)
-                        detail.textContent += ` · Installed ${new Date(extension.installTime).toLocaleString()}`;
+                        detail.textContent += ` · インストール日時: ${new Date(extension.installTime).toLocaleString("ja-JP")}`;
                     if (extension.canReview && extension.id.endsWith("@unpacked-extension"))
-                        detail.textContent += ` · Copy ${extension.id.split("@")[0]}`;
+                        detail.textContent += ` · コピー ${extension.id.split("@")[0]}`;
                     row.querySelector(".extension-state").textContent = describeState(extension);
                     renderPermissions(row, extension);
 
@@ -251,8 +250,8 @@
                     privateAllowed.disabled = extension.removed || extension.privateBrowsingRefused;
                     if (extension.privateBrowsingRefused) {
                         row.querySelector(".extension-private-detail").textContent = extension.permissions
-                            ? "This extension doesn’t support private windows."
-                            : "Unavailable because the extension can’t be read.";
+                            ? "この拡張機能はプライベートウィンドウに対応していません。"
+                            : "拡張機能を読み取れないため利用できません。";
                     }
                     privateAllowed.addEventListener("change", () =>
                         ladybird.sendMessage("setPrivateBrowsingAllowed", {
@@ -275,7 +274,7 @@
                     remove.disabled = extension.removalPending;
                     remove.classList.toggle("hidden", !!extension.fromFolder);
                     remove.addEventListener("click", () => {
-                        const question = `Remove “${extension.name}” and its data?`;
+                        const question = `「${extension.name}」とそのデータを削除しますか？`;
                         if (confirm(question)) ladybird.sendMessage("remove", { id: extension.id });
                     });
 

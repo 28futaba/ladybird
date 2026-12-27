@@ -7,9 +7,9 @@ const defaultBrowserStatus = document.querySelector("#default-browser-status");
 const makeDefaultBrowser = document.querySelector("#make-default-browser");
 
 const DEFAULT_BROWSER_STATUS = {
-    default: "Links from other apps open in Ladybird.",
-    "not-default": "Links from other apps open in another browser.",
-    unavailable: "Ladybird cannot determine or set the default browser on this system.",
+    default: "他のアプリのリンクはLadybirdで開きます。",
+    "not-default": "他のアプリのリンクは別のブラウザで開きます。",
+    unavailable: "このシステムでは、Ladybirdがデフォルトのブラウザを確認または設定できません。",
 };
 
 let defaultBrowser;

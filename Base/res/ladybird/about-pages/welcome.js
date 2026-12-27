@@ -46,7 +46,7 @@ function updateSearchSuggestions() {
     searchSuggestions.classList.toggle("hidden", !engine?.supportsSuggestions);
     searchSuggestionsEnabled.checked = settings.searchEngine.suggestions;
     if (engine)
-        searchSuggestionsDescription.textContent = `Your typing in the address bar is sent to ${name} before you press Enter.`;
+        searchSuggestionsDescription.textContent = `Enter キーを押す前に、アドレスバーに入力した内容が ${name} に送信されます。`;
 }
 
 function renderSearchEngines() {
@@ -112,7 +112,7 @@ function updateDefaultBrowser() {
     defaultBrowser.classList.toggle("hidden", !isDefault && !canMakeDefault);
     defaultBrowserDescription.textContent =
         defaultBrowserFailure ??
-        (isDefault ? "Links from other apps open in Ladybird." : "Open links from other apps in Ladybird.");
+        (isDefault ? "他のアプリのリンクは Ladybird で開かれます。" : "他のアプリのリンクを Ladybird で開きます。");
     makeDefaultBrowser.classList.toggle("hidden", !canMakeDefault);
 
     // A control row is filled under the pointer, and a click anywhere on it reaches the control its label names. This

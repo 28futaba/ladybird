@@ -14,10 +14,10 @@ namespace WebView {
 
 constexpr inline auto ERROR_HTML_HEADER = R"~~~(
 <!doctype html>
-<html lang="en">
+<html lang="ja">
     <head>
         <meta charset="UTF-8" />
-        <title>Error!</title>
+        <title>エラー</title>
 {}
         <style>
             :root {{

@@ -74,7 +74,7 @@ public:
         create();
         keep_appkit_window_visible_while_inactive(*this);
 #endif
-        setWindowTitle("Picture-in-Picture");
+        setWindowTitle("ピクチャーインピクチャー");
 
         auto available = screen->availableGeometry();
 

@@ -64,7 +64,7 @@ private:
 };
 
 SelectDropdown::SelectDropdown(QWidget* parent)
-    : QMenu("Select Dropdown", parent)
+    : QMenu("ドロップダウン選択", parent)
 {
     setObjectName("LadybirdSelectDropdown");
 }

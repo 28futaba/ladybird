@@ -498,7 +498,7 @@ public:
         : ToolbarButton(parent)
     {
         setObjectName("LadybirdDownloadsButton");
-        setAccessibleName("Downloads");
+        setAccessibleName("ダウンロード");
         // NB: The button stays checked while the list of downloads is open.
         setCheckable(true);
         setAutoRaise(true);
@@ -641,8 +641,8 @@ public:
         : ToolbarButton(parent)
     {
         setObjectName("LadybirdFeedbackButton");
-        setToolTip("Send feedback");
-        setAccessibleName("Send feedback");
+        setToolTip("フィードバックを送信");
+        setAccessibleName("フィードバックを送信");
         // NB: The button stays checked while the popover is open.
         setCheckable(true);
         setAutoRaise(true);
@@ -666,7 +666,7 @@ public:
         if (m_crash_reports_waiting == crash_reports_waiting)
             return;
         m_crash_reports_waiting = crash_reports_waiting;
-        setAccessibleName(crash_reports_waiting ? "Send feedback, crash reports waiting" : "Send feedback");
+        setAccessibleName(crash_reports_waiting ? "フィードバックを送信 (未確認のクラッシュレポートあり)" : "フィードバックを送信");
 
         // A dot that is already there when a window opens was not just earned, so it does not animate.
         m_dot_animation.stop();
@@ -974,24 +974,24 @@ public:
             return button;
         };
 
-        m_pause_button = make_action(ChromeIcon::Pause, "Pause", [](DownloadRow& row) {
+        m_pause_button = make_action(ChromeIcon::Pause, "一時停止", [](DownloadRow& row) {
             if (row.m_is_paused)
                 RemoteDownloads::the().resume_download(row.m_download_id);
             else
                 RemoteDownloads::the().pause_download(row.m_download_id);
         });
-        m_cancel_button = make_action(ChromeIcon::Close, "Cancel", [](DownloadRow& row) {
+        m_cancel_button = make_action(ChromeIcon::Close, "キャンセル", [](DownloadRow& row) {
             RemoteDownloads::the().cancel_download(row.m_download_id);
         });
-        m_retry_button = make_action(ChromeIcon::Reload, "Retry", [](DownloadRow& row) {
+        m_retry_button = make_action(ChromeIcon::Reload, "再試行", [](DownloadRow& row) {
             RemoteDownloads::the().retry_download(row.m_download_id);
         });
 #if defined(AK_OS_MACOS)
-        auto show_in_folder_name = "Show in Finder";
+        auto show_in_folder_name = "Finder で表示";
 #elif defined(AK_OS_WINDOWS)
-        auto show_in_folder_name = "Show in Explorer";
+        auto show_in_folder_name = "エクスプローラーで表示";
 #else
-        auto show_in_folder_name = "Show in Files";
+        auto show_in_folder_name = "フォルダーで表示";
 #endif
         m_show_in_folder_button = make_action(ChromeIcon::Folder, show_in_folder_name, [](DownloadRow& row) {
             RemoteDownloads::the().show_in_folder(row.m_download_id);
@@ -1037,7 +1037,7 @@ public:
 
         m_is_paused = download.status == WebView::FileDownloader::DownloadStatus::Paused;
         m_pause_button->setIcon(create_chrome_icon(m_is_paused ? ChromeIcon::Download : ChromeIcon::Pause, Theme::chrome_palette(*this)));
-        m_pause_button->setToolTip(m_is_paused ? "Resume" : "Pause");
+        m_pause_button->setToolTip(m_is_paused ? "再開" : "一時停止");
         m_pause_button->setAccessibleName(m_pause_button->toolTip());
 
         set_visible(*m_pause_button, download.can_resume && is_active);
@@ -1083,10 +1083,10 @@ public:
 
         auto* header = new QHBoxLayout;
         header->setContentsMargins(10, 0, 6, 6);
-        auto* title = new QLabel("Downloads", this);
+        auto* title = new QLabel("ダウンロード", this);
         title->setObjectName("LadybirdDownloadsPopoverTitle");
         header->addWidget(title, 1);
-        m_clear_button = new QPushButton("Clear finished", this);
+        m_clear_button = new QPushButton("完了済みを消去", this);
         m_clear_button->setObjectName("LadybirdPopoverHeaderButton");
         m_clear_button->setAttribute(Qt::WA_LayoutUsesWidgetRect);
         m_clear_button->setEnabled(false);
@@ -1097,7 +1097,7 @@ public:
         header->addWidget(m_clear_button);
         layout->addLayout(header);
 
-        m_empty_label = new QLabel("No downloads", this);
+        m_empty_label = new QLabel("ダウンロードはありません", this);
         m_empty_label->setObjectName("LadybirdDownloadsEmpty");
         m_empty_label->setAlignment(Qt::AlignCenter);
         m_empty_label->setMinimumHeight(80);
@@ -1127,7 +1127,7 @@ public:
         separator_row->addWidget(separator);
         layout->addLayout(separator_row);
 
-        auto* show_all_button = new QPushButton("Show all downloads", this);
+        auto* show_all_button = new QPushButton("すべてのダウンロードを表示", this);
         show_all_button->setObjectName("LadybirdPopoverRow");
         QObject::connect(show_all_button, &QPushButton::clicked, this, [this] {
             if (on_open_all_downloads)
@@ -1338,8 +1338,8 @@ WindowToolbar::WindowToolbar(WebView::IsPrivate is_private, QWidget* parent)
 
     m_extensions_button = new ToolbarButton(m_toolbar);
     m_extensions_button->setObjectName("LadybirdExtensionsButton");
-    m_extensions_button->setToolTip("Extensions");
-    m_extensions_button->setAccessibleName("Extensions");
+    m_extensions_button->setToolTip("拡張機能");
+    m_extensions_button->setAccessibleName("拡張機能");
     // NB: The button stays checked while the popup of an extension is open.
     m_extensions_button->setCheckable(true);
     m_extensions_button->setAutoRaise(true);
@@ -1385,8 +1385,8 @@ WindowToolbar::WindowToolbar(WebView::IsPrivate is_private, QWidget* parent)
     QObject::connect(m_reload_action, &QAction::triggered, application.reload_action(), &QAction::trigger);
     m_reload_bypassing_cache_action = new QAction(application.reload_bypassing_cache_action()->text(), this);
     QObject::connect(m_reload_bypassing_cache_action, &QAction::triggered, application.reload_bypassing_cache_action(), &QAction::trigger);
-    m_stop_action = new QAction("Stop", this);
-    m_stop_action->setToolTip("Stop loading this page");
+    m_stop_action = new QAction("停止", this);
+    m_stop_action->setToolTip("このページの読み込みを停止");
     QObject::connect(m_stop_action, &QAction::triggered, this, [this] {
         if (m_tab && m_tab->is_loaded())
             m_tab->view().stop_loading();
@@ -1440,7 +1440,7 @@ WindowToolbar::WindowToolbar(WebView::IsPrivate is_private, QWidget* parent)
     navigation_button_layout->addWidget(m_reload_button);
 
     m_home_action = new QAction(application.navigate_home_action()->text(), this);
-    m_home_action->setToolTip("Go to the new tab page");
+    m_home_action->setToolTip("新しいタブページへ移動");
     QObject::connect(m_home_action, &QAction::triggered, application.navigate_home_action(), &QAction::trigger);
     m_home_button = create_toolbar_button(*navigation_button_cluster, *m_home_action);
     navigation_button_layout->addWidget(m_home_button);
@@ -2109,7 +2109,7 @@ void WindowToolbar::update_window_control_icons()
     auto is_maximized = window()->isMaximized();
     m_minimize_window_button->setIcon(create_chrome_icon(ChromeIcon::WindowMinimize, Theme::chrome_palette(*this)));
     m_maximize_window_button->setIcon(create_chrome_icon(is_maximized ? ChromeIcon::WindowRestore : ChromeIcon::WindowMaximize, Theme::chrome_palette(*this)));
-    m_maximize_window_button->setToolTip(is_maximized ? "Restore" : "Maximize");
+    m_maximize_window_button->setToolTip(is_maximized ? "元に戻す" : "最大化");
     m_close_window_button->setIcon(create_chrome_icon(ChromeIcon::WindowClose, Theme::chrome_palette(*this)));
 }
 
@@ -2396,16 +2396,16 @@ void WindowToolbar::show_extension_button_menu(String const& extension_id)
 {
     auto* menu = new QMenu(this);
     menu->setAttribute(Qt::WA_DeleteOnClose);
-    QObject::connect(menu->addAction("Remove from Toolbar"), &QAction::triggered, this, [extension_id] {
+    QObject::connect(menu->addAction("ツールバーから削除"), &QAction::triggered, this, [extension_id] {
         HubConnection::the().async_set_extension_pinned(extension_id, false);
     });
-    QObject::connect(menu->addAction("Manage Extensions"), &QAction::triggered, Application::the().open_extensions_action(), &QAction::trigger);
+    QObject::connect(menu->addAction("拡張機能を管理"), &QAction::triggered, Application::the().open_extensions_action(), &QAction::trigger);
     // NB: As in other browsers, the browser has its own entry for the options page, so extensions do not add one.
     auto has_options_page = any_of(extension_actions(), [&](auto const& action) {
         return action.extension_id == extension_id && action.has_options_page && runs_in(m_is_private, action);
     });
     if (has_options_page && m_tab && m_tab->is_loaded()) {
-        QObject::connect(menu->addAction("Options"), &QAction::triggered, this, [this, extension_id] {
+        QObject::connect(menu->addAction("オプション"), &QAction::triggered, this, [this, extension_id] {
             if (m_tab && m_tab->is_loaded())
                 HubConnection::the().async_open_extension_options_page(m_tab->view().view_id(), extension_id);
         });
@@ -2446,7 +2446,7 @@ static QWidgetAction* extension_menu_row(QMenu& menu, Hub::ExtensionAction const
     open_button->setObjectName("extensionMenuOpenButton");
     // NB: A button takes '&' as the start of a shortcut, so the name escapes it to show as written.
     auto name = escape_ampersands(qstring_from_ak_string(action.display_name));
-    open_button->setText(action.is_sidebar ? QString("Toggle %1 Sidebar").arg(name) : name);
+    open_button->setText(action.is_sidebar ? QString("%1 サイドバーを切り替え").arg(name) : name);
     show_extension_menu_row_state(*open_button, state, can_open);
     QObject::connect(open_button, &QToolButton::clicked, &menu, [&menu, on_open = move(on_open)] {
         menu.close();
@@ -2457,9 +2457,9 @@ static QWidgetAction* extension_menu_row(QMenu& menu, Hub::ExtensionAction const
     auto* pin_button = new QToolButton(row);
     pin_button->setVisible(!action.is_sidebar);
     pin_button->setAutoRaise(true);
-    pin_button->setText("Pin");
-    pin_button->setToolTip("Pin to Toolbar");
-    pin_button->setAccessibleName(QString("Pin %1 to Toolbar").arg(qstring_from_ak_string(action.display_name)));
+    pin_button->setText("ピン留め");
+    pin_button->setToolTip("ツールバーにピン留め");
+    pin_button->setAccessibleName(QString("%1 をツールバーにピン留め").arg(qstring_from_ak_string(action.display_name)));
     QObject::connect(pin_button, &QToolButton::clicked, &menu, [&menu, on_pin = move(on_pin)] {
         menu.close();
         on_pin();
@@ -2498,7 +2498,7 @@ void WindowToolbar::show_extensions_menu()
 {
     m_extensions_menu->clear();
     if (m_is_private == WebView::IsPrivate::Yes && !any_of(extension_actions(), [](auto const& action) { return action.runs_in_private_windows; })) {
-        auto* note = m_extensions_menu->addAction("Extensions are off in private windows");
+        auto* note = m_extensions_menu->addAction("プライベートウィンドウでは拡張機能が無効です");
         note->setEnabled(false);
         m_extensions_menu->addSeparator();
     }
@@ -2518,7 +2518,7 @@ void WindowToolbar::show_extensions_menu()
     }
     if (has_rows)
         m_extensions_menu->addSeparator();
-    QObject::connect(m_extensions_menu->addAction("Manage Extensions"), &QAction::triggered, Application::the().open_extensions_action(), &QAction::trigger);
+    QObject::connect(m_extensions_menu->addAction("拡張機能を管理"), &QAction::triggered, Application::the().open_extensions_action(), &QAction::trigger);
 
     auto below = m_arrangement == ToolbarArrangement::Row;
     auto position = m_extensions_button->mapToGlobal(below ? m_extensions_button->rect().bottomLeft() : m_extensions_button->rect().topLeft());

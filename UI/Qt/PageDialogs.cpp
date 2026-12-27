@@ -104,10 +104,10 @@ void PageDialogs::show_the_waiting_authentication_request()
         on_open();
     auto is_the_site_of_the_tab = request.navigates_top_level_traversable || request.url.origin().is_same_site(m_view.url().origin());
     auto message = is_the_site_of_the_tab
-        ? QString("This site is asking you to sign in.")
-        : QString("Another site than the one in this tab is asking you to sign in.");
+        ? QString("このサイトはサインインを要求しています。")
+        : QString("このタブで開いているサイトとは別のサイトがサインインを要求しています。");
     if (Web::SecureContexts::is_url_potentially_trustworthy(request.url) != Web::SecureContexts::Trustworthiness::PotentiallyTrustworthy)
-        message += " Your connection to it is not private.";
+        message += " この接続は保護されていません。";
     m_javascript_dialog->set_title_icon({});
     m_javascript_dialog->show_authentication(qstring_from_ak_string(request.url.origin().serialize()), message);
 }
@@ -143,8 +143,8 @@ void PageDialogs::connect_javascript_dialogs()
     auto javascript_dialog_title = [this] {
         auto origin = m_view.url().origin();
         if (!origin.is_opaque())
-            return qformatted("{} says", qstring_from_ak_string(origin.host().serialize()));
-        return qformatted("{}:// says", qstring_from_ak_string(m_view.url().scheme()));
+            return qformatted("{} からのメッセージ", qstring_from_ak_string(origin.host().serialize()));
+        return qformatted("{}:// からのメッセージ", qstring_from_ak_string(m_view.url().scheme()));
     };
 
     // The browser's own about: pages ask with dialogs before what they do, so their dialogs are never blocked. A page
@@ -317,12 +317,12 @@ void PageDialogs::connect_questions()
         if (on_open)
             on_open();
 
-        auto initiator = initiator_origin.is_opaque() ? "This page"_string : initiator_origin.serialize();
-        auto application_name = handler_name.is_empty() ? "another application"sv : handler_name.bytes_as_string_view();
-        auto title = handler_name.is_empty() ? "Open external application?"_string : MUST(String::formatted("Open {}?", application_name));
-        auto message = MUST(String::formatted("{} wants to open a {} link with {}.", initiator, url.scheme(), application_name));
+        auto initiator = initiator_origin.is_opaque() ? MUST(String::from_utf8("このページ"sv)) : initiator_origin.serialize();
+        auto application_name = handler_name.is_empty() ? "別のアプリケーション"sv : handler_name.bytes_as_string_view();
+        auto title = handler_name.is_empty() ? MUST(String::from_utf8("外部アプリケーションを開きますか？"sv)) : MUST(String::formatted("{} を開きますか？", application_name));
+        auto message = MUST(String::formatted("{} が {} リンクを {} で開こうとしています。", initiator, url.scheme(), application_name));
         auto details = MUST(String::formatted("URL: '{}'", url));
-        auto open_button_text = handler_name.is_empty() ? "Open"_string : MUST(String::formatted("Open {}", application_name));
+        auto open_button_text = handler_name.is_empty() ? MUST(String::from_utf8("開く"sv)) : MUST(String::formatted("{} を開く", application_name));
 
         auto* dialog = new QMessageBox(&m_view);
         m_external_url_confirmation_dialog = dialog;
@@ -333,8 +333,9 @@ void PageDialogs::connect_questions()
         dialog->setText(qstring_from_ak_string(message));
         dialog->setDetailedText(qstring_from_ak_string(details));
         auto* open_button = dialog->addButton(qstring_from_ak_string(open_button_text), QMessageBox::ButtonRole::AcceptRole);
-        dialog->addButton(QMessageBox::StandardButton::Cancel);
-        dialog->setDefaultButton(QMessageBox::StandardButton::Cancel);
+        auto* cancel_button = dialog->addButton(QMessageBox::StandardButton::Cancel);
+        cancel_button->setText("キャンセル");
+        dialog->setDefaultButton(cancel_button);
 
         QObject::connect(dialog, &QDialog::finished, this, [this, dialog = QPointer<QMessageBox> { dialog }, open_button, on_complete = AK::move(on_complete)](auto) mutable {
             auto accepted = dialog && dialog->clickedButton() == open_button;
@@ -470,6 +471,10 @@ void PageDialogs::connect_pickers()
         }
 
         auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog);
+        if (auto* ok_button = buttons->button(QDialogButtonBox::Ok))
+            ok_button->setText("OK");
+        if (auto* cancel_button = buttons->button(QDialogButtonBox::Cancel))
+            cancel_button->setText("キャンセル");
         QObject::connect(buttons, &QDialogButtonBox::accepted, dialog, &QDialog::accept);
         QObject::connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
         layout->addWidget(buttons);
@@ -519,15 +524,15 @@ void PageDialogs::connect_pickers()
 
                     switch (type) {
                     case Web::HTML::FileFilter::FileType::Audio:
-                        title = "Audio files";
+                        title = "音声ファイル";
                         filter = "audio/";
                         break;
                     case Web::HTML::FileFilter::FileType::Image:
-                        title = "Image files";
+                        title = "画像ファイル";
                         filter = "image/";
                         break;
                     case Web::HTML::FileFilter::FileType::Video:
-                        title = "Video files";
+                        title = "動画ファイル";
                         filter = "video/";
                         break;
                     }
@@ -550,11 +555,11 @@ void PageDialogs::connect_pickers()
                 });
         }
 
-        accepted_file_filters.size() > 1 ? accepted_file_filters.prepend("All files (*)") : accepted_file_filters.append("All files (*)");
+        accepted_file_filters.size() > 1 ? accepted_file_filters.prepend("すべてのファイル (*)") : accepted_file_filters.append("すべてのファイル (*)");
         auto filters = accepted_file_filters.join(";;");
 
         auto allow_multiple = allow_multiple_files == Web::HTML::AllowMultipleFiles::Yes;
-        auto* dialog = new QFileDialog(&m_view, allow_multiple ? "Select files" : "Select file", QDir::homePath(), filters);
+        auto* dialog = new QFileDialog(&m_view, "ファイルを選択", QDir::homePath(), filters);
         m_file_picker_dialog = dialog;
         dialog->setAttribute(Qt::WA_DeleteOnClose);
         dialog->setFileMode(allow_multiple ? QFileDialog::ExistingFiles : QFileDialog::ExistingFile);
