@@ -30,32 +30,9 @@ jobs:
       LADYBIRD_VCPKG_CLEAN_BUILDTREES: '1'
 
     steps:
-      - name: Free disk space on runner
+      - name: Show initial disk space
         shell: pwsh
         run: |
-          Write-Host "=== Disk space before cleanup ==="
-          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{N='UsedGB';E={[math]::Round($_.Used/1GB,2)}}, @{N='FreeGB';E={[math]::Round($_.Free/1GB,2)}}
-
-          $pathsToRemove = @(
-            'C:\Android',
-            'C:\Program Files (x86)\Android',
-            'C:\Program Files\dotnet',
-            'C:\ghcup',
-            'C:\hostedtoolcache\windows\CodeQL',
-            'C:\hostedtoolcache\windows\go',
-            'C:\hostedtoolcache\windows\Ruby',
-            'C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk',
-            'C:\hostedtoolcache\windows\Java_Adopt_jdk',
-            'C:\SeleniumWebDrivers'
-          )
-          foreach ($p in $pathsToRemove) {
-            if (Test-Path $p) {
-              Write-Host "Removing $p ..."
-              cmd /c "rmdir /s /q `"$p`"" 2>$null
-            }
-          }
-
-          Write-Host "=== Disk space after cleanup ==="
           Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{N='UsedGB';E={[math]::Round($_.Used/1GB,2)}}, @{N='FreeGB';E={[math]::Round($_.Free/1GB,2)}}
 
       - name: Checkout repository
@@ -95,10 +72,10 @@ jobs:
           echo "${python_bin}" >> "$GITHUB_PATH"
           echo "pythonLocation=$(dirname "${python_bin}")" >> "$GITHUB_ENV"
 
-      - name: Install Windows build tools (LLVM 22.1.8, ccache, sccache, pkgconfiglite, nasm, ninja)
+      - name: Install Windows build tools (LLVM 22.1.8, ccache, sccache, pkgconfiglite, nasm, ninja, unzip)
         shell: bash
         run: |
-          choco install -y ccache sccache pkgconfiglite nasm ninja --no-progress
+          choco install -y ccache sccache pkgconfiglite nasm ninja unzip --no-progress
 
           LLVM_VERSION=22.1.8
           if ! clang-cl --version 2> /dev/null | grep -qF "clang version ${LLVM_VERSION}" ; then
@@ -129,7 +106,7 @@ jobs:
           FILENAME="${NAME}.zip"
           URL="https://github.com/bytecodealliance/wasm-tools/releases/download/v${VERSION}/${FILENAME}"
           curl --fail --location --retry 3 --output "${FILENAME}" "${URL}"
-          unzip -q "${FILENAME}"
+          python3 -m zipfile -e "${FILENAME}" .
           rm "${FILENAME}"
           mv "${NAME}" wasm-tools
           echo "${GITHUB_WORKSPACE}/wasm-tools" >> "$GITHUB_PATH"
