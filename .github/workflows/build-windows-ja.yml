@@ -1,0 +1,265 @@
+name: Build Windows (Unofficial Japanese)
+
+on:
+  push:
+    branches:
+      - unofficial-ja-windows
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version label for this unofficial build'
+        required: false
+        default: '2026.52.0-unofficial-ja'
+        type: string
+
+concurrency:
+  group: build-windows-ja-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows-ja:
+    name: Windows x64 (Unofficial Japanese Build)
+    runs-on: windows-2025
+    timeout-minutes: 350
+
+    permissions:
+      contents: read
+
+    env:
+      RELEASE_VERSION: ${{ inputs.version || '2026.52.0-unofficial-ja' }}
+      LADYBIRD_VCPKG_CLEAN_BUILDTREES: '1'
+
+    steps:
+      - name: Free disk space on runner
+        shell: pwsh
+        run: |
+          Write-Host "=== Disk space before cleanup ==="
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{N='UsedGB';E={[math]::Round($_.Used/1GB,2)}}, @{N='FreeGB';E={[math]::Round($_.Free/1GB,2)}}
+
+          $pathsToRemove = @(
+            'C:\Android',
+            'C:\Program Files (x86)\Android',
+            'C:\Program Files\dotnet',
+            'C:\ghcup',
+            'C:\hostedtoolcache\windows\CodeQL',
+            'C:\hostedtoolcache\windows\go',
+            'C:\hostedtoolcache\windows\Ruby',
+            'C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk',
+            'C:\hostedtoolcache\windows\Java_Adopt_jdk',
+            'C:\SeleniumWebDrivers'
+          )
+          foreach ($p in $pathsToRemove) {
+            if (Test-Path $p) {
+              Write-Host "Removing $p ..."
+              cmd /c "rmdir /s /q `"$p`"" 2>$null
+            }
+          }
+
+          Write-Host "=== Disk space after cleanup ==="
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{N='UsedGB';E={[math]::Round($_.Used/1GB,2)}}, @{N='FreeGB';E={[math]::Round($_.Free/1GB,2)}}
+
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Visual Studio x64 Developer Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Set workspace environment variables
+        shell: bash
+        run: |
+          echo "LADYBIRD_SOURCE_DIR=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"
+          echo "CCACHE_DIR=${GITHUB_WORKSPACE}/.ccache" >> "$GITHUB_ENV"
+          echo "CCACHE_COMPILERCHECK=%compiler% -v" >> "$GITHUB_ENV"
+          echo "CCACHE_MAXSIZE=2G" >> "$GITHUB_ENV"
+          echo "SCCACHE_DIR=${GITHUB_WORKSPACE}/.sccache" >> "$GITHUB_ENV"
+          echo "SCCACHE_CACHE_SIZE=2G" >> "$GITHUB_ENV"
+          echo "SCCACHE_IDLE_TIMEOUT=0" >> "$GITHUB_ENV"
+          echo "GIT_CONFIG_GLOBAL=${RUNNER_TEMP}/gitconfig" >> "$GITHUB_ENV"
+          git config --file "${RUNNER_TEMP}/gitconfig" --add safe.directory "${GITHUB_WORKSPACE}"
+          mkdir -p "${RUNNER_TEMP}/pip-cache"
+          echo "PIP_CACHE_DIR=${RUNNER_TEMP}/pip-cache" >> "$GITHUB_ENV"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Set up Ladybird Python virtual environment
+        shell: bash
+        run: |
+          python_bin=$(python3 "${GITHUB_WORKSPACE}/Meta/Utils/python_environment.py" --print-bin | tr -d '\r')
+          echo "${python_bin}" >> "$GITHUB_PATH"
+          echo "pythonLocation=$(dirname "${python_bin}")" >> "$GITHUB_ENV"
+
+      - name: Install Windows build tools (LLVM 22.1.8, ccache, sccache, pkgconfiglite, nasm, ninja)
+        shell: bash
+        run: |
+          choco install -y ccache sccache pkgconfiglite nasm ninja --no-progress
+
+          LLVM_VERSION=22.1.8
+          if ! clang-cl --version 2> /dev/null | grep -qF "clang version ${LLVM_VERSION}" ; then
+            choco upgrade -y llvm --no-progress --allow-downgrade --version="${LLVM_VERSION}"
+          fi
+          echo "C:/Program Files/LLVM/bin" >> "${GITHUB_PATH}"
+          export PATH="/c/Program Files/LLVM/bin:${PATH}"
+          clang-cl --version | grep -F "clang version ${LLVM_VERSION}"
+
+      - name: Warm up Rust toolchain
+        shell: bash
+        run: |
+          if rustup toolchain install && cargo --version && rustc --version ; then
+            exit 0
+          fi
+          CHANNEL=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' "${GITHUB_WORKSPACE}/rust-toolchain.toml")
+          echo "Reinstalling Rust toolchain ${CHANNEL} from scratch"
+          rustup toolchain uninstall "${CHANNEL}" || rm -rf "$(rustup show home)/toolchains/${CHANNEL}"-*
+          rustup toolchain install
+          cargo --version
+          rustc --version
+
+      - name: Install wasm-tools
+        shell: bash
+        run: |
+          VERSION=1.243.0
+          NAME="wasm-tools-${VERSION}-x86_64-windows"
+          FILENAME="${NAME}.zip"
+          URL="https://github.com/bytecodealliance/wasm-tools/releases/download/v${VERSION}/${FILENAME}"
+          curl --fail --location --retry 3 --output "${FILENAME}" "${URL}"
+          unzip -q "${FILENAME}"
+          rm "${FILENAME}"
+          mv "${NAME}" wasm-tools
+          echo "${GITHUB_WORKSPACE}/wasm-tools" >> "$GITHUB_PATH"
+
+      - name: Restore Cargo registry cache
+        id: cargo-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ~/.cargo/registry
+          key: win-ja-cargo-registry-${{ hashFiles('Cargo.lock', 'Libraries/LibJS/Flap/Cargo.lock') }}
+          restore-keys: |
+            win-ja-cargo-registry-
+
+      - name: Fetch Cargo dependencies
+        shell: bash
+        run: |
+          for manifest in Cargo.toml Libraries/LibJS/Flap/Cargo.toml; do
+            if [ -f "${manifest}" ]; then
+              cargo fetch --locked --manifest-path "${manifest}"
+            fi
+          done
+
+      - name: Save Cargo registry cache
+        if: steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ~/.cargo/registry
+          key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
+
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ${{ github.workspace }}/Build/caches/vcpkg-binary-cache
+          key: win-ja-vcpkg-dist-${{ hashFiles('vcpkg.json', 'Meta/CMake/vcpkg/**', 'Meta/CMake/dynamic-libraries.txt', 'Meta/CMake/lgpl-libraries.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            win-ja-vcpkg-dist-${{ hashFiles('vcpkg.json', 'Meta/CMake/vcpkg/**', 'Meta/CMake/dynamic-libraries.txt', 'Meta/CMake/lgpl-libraries.txt') }}-
+            win-ja-vcpkg-dist-
+
+      - name: Restore ccache and sccache
+        id: compiler-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            ${{ github.workspace }}/.ccache
+            ${{ github.workspace }}/.sccache
+          key: win-ja-cc-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            win-ja-cc-
+
+      - name: Bootstrap vcpkg
+        shell: bash
+        run: ./Meta/ladybird.py vcpkg --preset Distribution
+
+      - name: Configure CMake (Windows Distribution - Unofficial Japanese)
+        shell: pwsh
+        run: |
+          cmake --preset Distribution -B Build `
+            -DLADYBIRD_BASELINE_CPU_TARGET=ON `
+            "-DLADYBIRD_VERSION=$env:RELEASE_VERSION" `
+            -DLADYBIRD_ENABLE_LTO=OFF `
+            -DLADYBIRD_GENERATE_SYMBOL_FILES=OFF `
+            -DLADYBIRD_ENABLE_UPDATE_CHECK=OFF `
+            -DENABLE_INSTALL_HEADERS=OFF `
+            -DBUILD_TESTING=OFF `
+            -DLAGOM_LINK_POOL_SIZE=1
+
+      - name: Save vcpkg binary cache right after configure
+        if: always() && hashFiles('Build/caches/vcpkg-binary-cache/**') != ''
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ github.workspace }}/Build/caches/vcpkg-binary-cache
+          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
+
+      - name: Show disk space before build
+        shell: pwsh
+        run: |
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{N='UsedGB';E={[math]::Round($_.Used/1GB,2)}}, @{N='FreeGB';E={[math]::Round($_.Free/1GB,2)}}
+
+      - name: Build Ladybird
+        working-directory: ${{ github.workspace }}/Build
+        shell: bash
+        run: cmake --build .
+
+      - name: Package Windows portable ZIP
+        working-directory: ${{ github.workspace }}/Build
+        shell: bash
+        run: |
+          cpack -G ZIP -B packages \
+            -D CPACK_COMPONENTS_ALL="ladybird_Runtime" \
+            -D CPACK_COMPONENT_INCLUDE_TOPLEVEL_DIRECTORY=ON
+          ls -lh packages/
+
+      - name: Package LGPL third-party source archive (compliance)
+        working-directory: ${{ github.workspace }}/Build
+        shell: bash
+        run: |
+          cmake --build . --target third_party_sources
+          mkdir -p packages
+          mv third-party-sources.tar "packages/ladybird-${RELEASE_VERSION}-Windows-x64-third-party-sources.tar"
+          ls -lh packages/
+
+      - name: Upload Windows Japanese ZIP artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: Build/packages/ladybird-*.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload LGPL third-party sources artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: Build/packages/ladybird-*-third-party-sources.tar
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Stop sccache server before saving cache
+        if: always()
+        shell: bash
+        run: |
+          ccache -s || true
+          sccache --stop-server || true
+
+      - name: Save ccache and sccache
+        if: always()
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            ${{ github.workspace }}/.ccache
+            ${{ github.workspace }}/.sccache
+          key: ${{ steps.compiler-cache.outputs.cache-primary-key }}
