@@ -172,8 +172,7 @@ jobs:
             -DLADYBIRD_GENERATE_SYMBOL_FILES=OFF `
             -DLADYBIRD_ENABLE_UPDATE_CHECK=OFF `
             -DENABLE_INSTALL_HEADERS=OFF `
-            -DBUILD_TESTING=OFF `
-            -DLAGOM_LINK_POOL_SIZE=1
+            -DBUILD_TESTING=OFF
 
       - name: Save vcpkg binary cache right after configure
         if: always() && hashFiles('Build/caches/vcpkg-binary-cache/**') != ''
