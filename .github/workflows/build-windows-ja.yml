@@ -188,26 +188,28 @@ jobs:
 
       - name: Build Ladybird
         working-directory: ${{ github.workspace }}/Build
-        shell: bash
-        run: cmake --build .
+        shell: pwsh
+        run: |
+          Get-Command link.exe, clang-cl, lld-link | Format-Table Name, Source -AutoSize
+          cmake --build .
 
       - name: Package Windows portable ZIP
         working-directory: ${{ github.workspace }}/Build
-        shell: bash
+        shell: pwsh
         run: |
-          cpack -G ZIP -B packages \
-            -D CPACK_COMPONENTS_ALL="ladybird_Runtime" \
+          cpack -G ZIP -B packages `
+            -D CPACK_COMPONENTS_ALL="ladybird_Runtime" `
             -D CPACK_COMPONENT_INCLUDE_TOPLEVEL_DIRECTORY=ON
-          ls -lh packages/
+          Get-ChildItem packages | Format-Table Name, Length -AutoSize
 
       - name: Package LGPL third-party source archive (compliance)
         working-directory: ${{ github.workspace }}/Build
-        shell: bash
+        shell: pwsh
         run: |
           cmake --build . --target third_party_sources
-          mkdir -p packages
-          mv third-party-sources.tar "packages/ladybird-${RELEASE_VERSION}-Windows-x64-third-party-sources.tar"
-          ls -lh packages/
+          New-Item -ItemType Directory -Force -Path packages | Out-Null
+          Move-Item -Force third-party-sources.tar "packages/ladybird-$env:RELEASE_VERSION-Windows-x64-third-party-sources.tar"
+          Get-ChildItem packages | Format-Table Name, Length -AutoSize
 
       - name: Upload Windows Japanese ZIP artifact
         uses: actions/upload-artifact@v7.0.2
