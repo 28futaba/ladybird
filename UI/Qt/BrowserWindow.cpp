@@ -79,7 +79,8 @@
 #if defined(AK_OS_WINDOWS)
 #    include <AK/Windows.h>
 #    include <dwmapi.h>
-#    include <shellapi.h>
+#    include <shobjidl.h>
+#    include <wrl/client.h>
 #endif
 
 namespace Ladybird {
@@ -574,6 +575,10 @@ BrowserWindow::BrowserWindow(Vector<URL::URL> const& initial_urls, IsPopupWindow
 
 BrowserWindow::~BrowserWindow()
 {
+#if defined(AK_OS_WINDOWS)
+    if (internalWinId() != 0)
+        RemovePropW(reinterpret_cast<HWND>(internalWinId()), L"NonRudeHWND");
+#endif
     qApp->removeEventFilter(this);
 
     // NB: A window that goes away without a close event tells the Hub that it closes too, before its tabs do.
@@ -2256,6 +2261,9 @@ void BrowserWindow::enter_fullscreen()
     // leaves full screen, and a maximized one is maximized again.
     m_window_was_fullscreen_before_page = isFullScreen();
     m_window_was_maximized_before_page = isMaximized();
+#if defined(AK_OS_WINDOWS)
+    update_windows_taskbar_fullscreen_state(true);
+#endif
     setWindowState(windowState() | Qt::WindowFullScreen);
 
     m_tabs_container->update_bookmarks_bar_visibility();
@@ -2272,6 +2280,9 @@ void BrowserWindow::exit_fullscreen()
     // A full-screen window is no longer maximized, so it has to ask to be maximized again. On macOS, the window is
     // zoomed again as it leaves full screen, and asking for the normal state would then unzoom it.
     if (!m_window_was_fullscreen_before_page) {
+#if defined(AK_OS_WINDOWS)
+        update_windows_taskbar_fullscreen_state(false);
+#endif
         auto state = windowState() & ~Qt::WindowFullScreen;
         if (m_window_was_maximized_before_page)
             state |= Qt::WindowMaximized;
@@ -2288,6 +2299,8 @@ bool BrowserWindow::event(QEvent* event)
 #if defined(AK_OS_WINDOWS)
     if (event->type() == QEvent::WinIdChange)
         give_frameless_window_native_frame_styles();
+    else if (event->type() == QEvent::Show)
+        update_windows_taskbar_fullscreen_state(isFullScreen());
 #endif
 #if defined(AK_OS_MACOS)
     // NB: Qt sends the show event before the native window appears, so it never shows with its controls unmoved.
@@ -2650,6 +2663,9 @@ void BrowserWindow::changeEvent(QEvent* event)
         QWindowStateChangeEvent* stateChangeEvent = static_cast<QWindowStateChangeEvent*>(event);
         bool was_fullscreen = stateChangeEvent->oldState() & Qt::WindowFullScreen;
         bool is_fullscreen = windowState() & Qt::WindowFullScreen;
+#if defined(AK_OS_WINDOWS)
+        update_windows_taskbar_fullscreen_state(is_fullscreen);
+#endif
 
         if (is_fullscreen && !was_fullscreen) {
             m_fullscreen_mode->entered_fullscreen();
@@ -2698,79 +2714,6 @@ void BrowserWindow::set_client_side_decoration_flags(bool enabled)
 }
 
 #if defined(AK_OS_WINDOWS)
-static Optional<UINT> auto_hide_taskbar_edge(MONITORINFO const& monitor_info)
-{
-    APPBARDATA state_data {};
-    state_data.cbSize = sizeof(state_data);
-    if ((SHAppBarMessage(ABM_GETSTATE, &state_data) & ABS_AUTOHIDE) == 0)
-        return {};
-
-    static constexpr UINT edges[] = { ABE_BOTTOM, ABE_TOP, ABE_LEFT, ABE_RIGHT };
-    for (auto edge : edges) {
-        APPBARDATA edge_data {};
-        edge_data.cbSize = sizeof(edge_data);
-        edge_data.uEdge = edge;
-        edge_data.rc = monitor_info.rcMonitor;
-        if (SHAppBarMessage(ABM_GETAUTOHIDEBAREX, &edge_data) != 0)
-            return edge;
-    }
-
-    if (EqualRect(&monitor_info.rcWork, &monitor_info.rcMonitor)) {
-        APPBARDATA pos_data {};
-        pos_data.cbSize = sizeof(pos_data);
-        if (SHAppBarMessage(ABM_GETTASKBARPOS, &pos_data) != 0)
-            return pos_data.uEdge;
-        return ABE_BOTTOM;
-    }
-
-    return {};
-}
-
-bool BrowserWindow::nativeEvent(QByteArray const& event_type, void* message, qintptr* result)
-{
-    if (event_type == "windows_generic_MSG" && windowFlags().testFlag(Qt::FramelessWindowHint) && !isFullScreen()) {
-        auto* msg = static_cast<MSG*>(message);
-        if (msg->message == WM_NCCALCSIZE && msg->wParam != 0 && IsZoomed(msg->hwnd)) {
-            if (auto* params = reinterpret_cast<NCCALCSIZE_PARAMS*>(msg->lParam)) {
-                auto monitor = MonitorFromWindow(msg->hwnd, MONITOR_DEFAULTTONEAREST);
-                MONITORINFO monitor_info {};
-                monitor_info.cbSize = sizeof(monitor_info);
-                if (GetMonitorInfoW(monitor, &monitor_info)) {
-                    if (auto edge = auto_hide_taskbar_edge(monitor_info); edge.has_value()) {
-                        auto& client_rect = params->rgrc[0];
-                        auto const& monitor_rect = monitor_info.rcMonitor;
-                        // Keep the maximized client area 1 physical pixel shy of the auto-hide taskbar edge so
-                        // Windows Shell does not treat the frameless maximized window as fullscreen (QUNS_BUSY)
-                        // and block taskbar reveal when hovering the screen edge.
-                        switch (*edge) {
-                        case ABE_BOTTOM:
-                            if (client_rect.bottom >= monitor_rect.bottom)
-                                client_rect.bottom = monitor_rect.bottom - 1;
-                            break;
-                        case ABE_TOP:
-                            if (client_rect.top <= monitor_rect.top)
-                                client_rect.top = monitor_rect.top + 1;
-                            break;
-                        case ABE_LEFT:
-                            if (client_rect.left <= monitor_rect.left)
-                                client_rect.left = monitor_rect.left + 1;
-                            break;
-                        case ABE_RIGHT:
-                            if (client_rect.right >= monitor_rect.right)
-                                client_rect.right = monitor_rect.right - 1;
-                            break;
-                        }
-                        if (result)
-                            *result = 0;
-                        return true;
-                    }
-                }
-            }
-        }
-    }
-    return QMainWindow::nativeEvent(event_type, message, result);
-}
-
 // Windows gives a window with the styles of a resizable frame its shadow and its rounded corners. Qt leaves those
 // styles off a frameless window, but answers for it that the whole window is its client area, so that there is no
 // frame to see: the window keeps Qt's geometry, and the chrome still finds the edges to resize the window by itself.
@@ -2788,6 +2731,28 @@ void BrowserWindow::give_frameless_window_native_frame_styles()
     // A window that started out as a popup is not rounded unless it asks to be.
     DWM_WINDOW_CORNER_PREFERENCE corner_preference = DWMWCP_ROUND;
     DwmSetWindowAttribute(window, DWMWA_WINDOW_CORNER_PREFERENCE, &corner_preference, sizeof(corner_preference));
+    update_windows_taskbar_fullscreen_state(isFullScreen());
+}
+
+// Tell Windows Shell's Rude Window Manager whether this frameless window is truly fullscreen. Setting NonRudeHWND
+// before showing or maximizing prevents Windows from treating a maximized frameless window as fullscreen and blocking
+// auto-hide taskbar reveal, without altering WM_NCCALCSIZE (which breaks Qt's QWindowsWindow::calculateFullFrameMargins
+// and leaves unpainted right/bottom strips).
+void BrowserWindow::update_windows_taskbar_fullscreen_state(bool is_fullscreen)
+{
+    if (internalWinId() == 0)
+        return;
+    auto window = reinterpret_cast<HWND>(internalWinId());
+    if (is_fullscreen)
+        RemovePropW(window, L"NonRudeHWND");
+    else
+        SetPropW(window, L"NonRudeHWND", reinterpret_cast<HANDLE>(static_cast<uintptr_t>(1)));
+
+    Microsoft::WRL::ComPtr<ITaskbarList2> taskbar;
+    if (SUCCEEDED(CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&taskbar)))) {
+        if (SUCCEEDED(taskbar->HrInit()))
+            taskbar->MarkFullscreenWindow(window, is_fullscreen ? TRUE : FALSE);
+    }
 }
 
 // A maximized window with the styles of a resizable frame hangs past the edges of the work area by as much as the frame
@@ -2798,16 +2763,15 @@ QMargins BrowserWindow::maximized_window_overhang() const
     if (!windowFlags().testFlag(Qt::FramelessWindowHint) || !isMaximized() || isFullScreen() || internalWinId() == 0)
         return {};
     auto window = reinterpret_cast<HWND>(internalWinId());
-    RECT client_rect {};
+    RECT window_rect {};
     MONITORINFO monitor_info {};
     monitor_info.cbSize = sizeof(monitor_info);
-    if (!GetClientRect(window, &client_rect) || !GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor_info))
+    if (!GetWindowRect(window, &window_rect) || !GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor_info))
         return {};
-    MapWindowPoints(window, nullptr, reinterpret_cast<LPPOINT>(&client_rect), 2);
     auto const& work_area = monitor_info.rcWork;
     auto to_logical = [&](LONG overhang) { return qCeil(max<LONG>(overhang, 0) / devicePixelRatioF()); };
-    return QMargins(to_logical(work_area.left - client_rect.left), to_logical(work_area.top - client_rect.top),
-        to_logical(client_rect.right - work_area.right), to_logical(client_rect.bottom - work_area.bottom));
+    return QMargins(to_logical(work_area.left - window_rect.left), to_logical(work_area.top - window_rect.top),
+        to_logical(window_rect.right - work_area.right), to_logical(window_rect.bottom - work_area.bottom));
 }
 #endif
 
