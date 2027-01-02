@@ -308,7 +308,7 @@ endif()
 
 if (WIN32)
     target_sources(ladybird_impl PRIVATE CaptureAuthorizerWindows.cpp DefaultBrowserWindows.cpp SpellCheckerWindows.cpp TouchpadGesturesWindows.cpp)
-    target_link_libraries(ladybird_impl PRIVATE dwmapi runtimeobject shlwapi)
+    target_link_libraries(ladybird_impl PRIVATE dwmapi runtimeobject shell32 shlwapi)
 endif()
 
 qt_add_executable(ladybird main.cpp ladybird.qrc)

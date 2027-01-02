@@ -339,6 +339,9 @@ private:
     void update_pointer_lock_toast();
     bool close_tab(int index, SessionStore::KeepForReopening);
     virtual bool event(QEvent*) override;
+#if defined(AK_OS_WINDOWS)
+    virtual bool nativeEvent(QByteArray const& event_type, void* message, qintptr* result) override;
+#endif
     virtual bool eventFilter(QObject*, QEvent*) override;
     virtual void resizeEvent(QResizeEvent*) override;
     virtual void changeEvent(QEvent* event) override;

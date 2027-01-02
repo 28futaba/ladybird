@@ -79,6 +79,7 @@
 #if defined(AK_OS_WINDOWS)
 #    include <AK/Windows.h>
 #    include <dwmapi.h>
+#    include <shellapi.h>
 #endif
 
 namespace Ladybird {
@@ -2697,6 +2698,79 @@ void BrowserWindow::set_client_side_decoration_flags(bool enabled)
 }
 
 #if defined(AK_OS_WINDOWS)
+static Optional<UINT> auto_hide_taskbar_edge(MONITORINFO const& monitor_info)
+{
+    APPBARDATA state_data {};
+    state_data.cbSize = sizeof(state_data);
+    if ((SHAppBarMessage(ABM_GETSTATE, &state_data) & ABS_AUTOHIDE) == 0)
+        return {};
+
+    static constexpr UINT edges[] = { ABE_BOTTOM, ABE_TOP, ABE_LEFT, ABE_RIGHT };
+    for (auto edge : edges) {
+        APPBARDATA edge_data {};
+        edge_data.cbSize = sizeof(edge_data);
+        edge_data.uEdge = edge;
+        edge_data.rc = monitor_info.rcMonitor;
+        if (SHAppBarMessage(ABM_GETAUTOHIDEBAREX, &edge_data) != 0)
+            return edge;
+    }
+
+    if (EqualRect(&monitor_info.rcWork, &monitor_info.rcMonitor)) {
+        APPBARDATA pos_data {};
+        pos_data.cbSize = sizeof(pos_data);
+        if (SHAppBarMessage(ABM_GETTASKBARPOS, &pos_data) != 0)
+            return pos_data.uEdge;
+        return ABE_BOTTOM;
+    }
+
+    return {};
+}
+
+bool BrowserWindow::nativeEvent(QByteArray const& event_type, void* message, qintptr* result)
+{
+    if (event_type == "windows_generic_MSG" && windowFlags().testFlag(Qt::FramelessWindowHint) && !isFullScreen()) {
+        auto* msg = static_cast<MSG*>(message);
+        if (msg->message == WM_NCCALCSIZE && msg->wParam != 0 && IsZoomed(msg->hwnd)) {
+            if (auto* params = reinterpret_cast<NCCALCSIZE_PARAMS*>(msg->lParam)) {
+                auto monitor = MonitorFromWindow(msg->hwnd, MONITOR_DEFAULTTONEAREST);
+                MONITORINFO monitor_info {};
+                monitor_info.cbSize = sizeof(monitor_info);
+                if (GetMonitorInfoW(monitor, &monitor_info)) {
+                    if (auto edge = auto_hide_taskbar_edge(monitor_info); edge.has_value()) {
+                        auto& client_rect = params->rgrc[0];
+                        auto const& monitor_rect = monitor_info.rcMonitor;
+                        // Keep the maximized client area 1 physical pixel shy of the auto-hide taskbar edge so
+                        // Windows Shell does not treat the frameless maximized window as fullscreen (QUNS_BUSY)
+                        // and block taskbar reveal when hovering the screen edge.
+                        switch (*edge) {
+                        case ABE_BOTTOM:
+                            if (client_rect.bottom >= monitor_rect.bottom)
+                                client_rect.bottom = monitor_rect.bottom - 1;
+                            break;
+                        case ABE_TOP:
+                            if (client_rect.top <= monitor_rect.top)
+                                client_rect.top = monitor_rect.top + 1;
+                            break;
+                        case ABE_LEFT:
+                            if (client_rect.left <= monitor_rect.left)
+                                client_rect.left = monitor_rect.left + 1;
+                            break;
+                        case ABE_RIGHT:
+                            if (client_rect.right >= monitor_rect.right)
+                                client_rect.right = monitor_rect.right - 1;
+                            break;
+                        }
+                        if (result)
+                            *result = 0;
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    return QMainWindow::nativeEvent(event_type, message, result);
+}
+
 // Windows gives a window with the styles of a resizable frame its shadow and its rounded corners. Qt leaves those
 // styles off a frameless window, but answers for it that the whole window is its client area, so that there is no
 // frame to see: the window keeps Qt's geometry, and the chrome still finds the edges to resize the window by itself.
@@ -2724,15 +2798,16 @@ QMargins BrowserWindow::maximized_window_overhang() const
     if (!windowFlags().testFlag(Qt::FramelessWindowHint) || !isMaximized() || isFullScreen() || internalWinId() == 0)
         return {};
     auto window = reinterpret_cast<HWND>(internalWinId());
-    RECT window_rect {};
+    RECT client_rect {};
     MONITORINFO monitor_info {};
     monitor_info.cbSize = sizeof(monitor_info);
-    if (!GetWindowRect(window, &window_rect) || !GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor_info))
+    if (!GetClientRect(window, &client_rect) || !GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor_info))
         return {};
+    MapWindowPoints(window, nullptr, reinterpret_cast<LPPOINT>(&client_rect), 2);
     auto const& work_area = monitor_info.rcWork;
     auto to_logical = [&](LONG overhang) { return qCeil(max<LONG>(overhang, 0) / devicePixelRatioF()); };
-    return QMargins(to_logical(work_area.left - window_rect.left), to_logical(work_area.top - window_rect.top),
-        to_logical(window_rect.right - work_area.right), to_logical(window_rect.bottom - work_area.bottom));
+    return QMargins(to_logical(work_area.left - client_rect.left), to_logical(work_area.top - client_rect.top),
+        to_logical(client_rect.right - work_area.right), to_logical(client_rect.bottom - work_area.bottom));
 }
 #endif
 
